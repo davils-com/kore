@@ -26,7 +26,7 @@ package com.davils.kore.core.text
  * @return `true` if [offset] lies at or after the start and before the end of this range.
  * @since 1.0.0
  */
-public operator fun TextRange.contains(offset: Int): Boolean = offset >= start && offset < end
+public operator fun TextRange.contains(offset: Int): Boolean = offset in start..<end
 
 /**
  * Returns whether this range covers every character of [other].

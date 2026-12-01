@@ -28,7 +28,7 @@ private val leadingAuthority: Regex =
 internal fun maskedUserInfo(text: String): String {
     val authorityStart = authorityStartIn(text)
     val end = text.lastIndexOf(USER_INFO_END)
-    if (authorityStart < 0 || end < authorityStart) return text
+    if (authorityStart !in 0..end) return text
     return text.substring(startIndex = 0, endIndex = authorityStart) + SafeDisplay.REDACTED + text.substring(end)
 }
 

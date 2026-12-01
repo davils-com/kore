@@ -154,5 +154,9 @@ private fun continued(identifiers: List<String>): List<String> {
     val position = identifiers.indexOfLast(::isNumeric)
     if (position < 0) return identifiers + FIRST_PRE_RELEASE
     val raised = incremented(identifiers[position])
-    return identifiers.take(position) + raised + identifiers.drop(position + 1)
+    return buildList {
+        addAll(identifiers.take(position))
+        add(raised)
+        addAll(identifiers.drop(position + 1))
+    }
 }

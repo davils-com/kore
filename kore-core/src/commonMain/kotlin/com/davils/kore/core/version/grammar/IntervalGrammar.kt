@@ -20,7 +20,6 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.version.SemanticVersion
 import com.davils.kore.core.version.interval.boundedInterval
-import com.davils.kore.core.version.interval.interval
 
 private const val INTERVAL_EMPTY_REASON: String =
     "has an interval that is empty, because its lower bound is not below its upper"

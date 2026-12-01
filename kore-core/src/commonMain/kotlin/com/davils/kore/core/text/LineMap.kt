@@ -208,7 +208,9 @@ public class LineMap private constructor(private val text: String) {
     private fun windowEnd(from: Int, anchor: Int, content: TextRange, window: Int): Int {
         val end = from + minOf(a = window, b = content.end - from)
         if (!splitsPair(end)) return end
-        return (end - 1).takeIf { inward -> inward > anchor } ?: end + 1
+        val inward = end - 1
+        val outward = end + 1
+        return inward.takeIf { inward > anchor } ?: outward
     }
 
     private fun splitsPair(index: Int): Boolean = index < text.length && isPairEnd(text, index)

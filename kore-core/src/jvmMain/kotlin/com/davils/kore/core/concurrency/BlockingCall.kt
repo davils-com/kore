@@ -73,7 +73,7 @@ internal class BlockingCall<T>(
     }
 
     private suspend fun startAndAwait(running: Deferred<T>): T {
-        suspendCancellableCoroutine<Unit> { waiting ->
+        suspendCancellableCoroutine { waiting ->
             waiting.invokeOnCancellation { cancel() }
             running.invokeOnCompletion { waiting.resume(Unit) }
             running.start()
