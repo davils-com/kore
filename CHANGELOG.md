@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.5.2 - 2026-12-01
+
+### Fixed
+
+- **The KDoc of common code resolves on every target.** JVM types that `commonMain` cannot link, such as
+  `VirtualMachineError`, `InterruptedException` and `Math.addExact`, are written as code instead of links, and the
+  range and size rules link `ViolationCode.OUT_OF_RANGE` by its full name.
+
+### Changed
+
+- **The code is free of IDE inspection warnings.** Range checks use `in`, the next pre-release identifiers are built
+  in one list, and the tests and the build scripts lose redundant suppressions, nullable types and SAM constructors.
+  The API and the behaviour of `kore-core`, `kore-testing` and `kore-serialization` are unchanged from 2.5.1.
+
 ## 2.5.1 - 2026-12-01
 
 ### Changed
