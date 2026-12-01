@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.5.1 - 2026-12-01
+
+### Changed
+
+- **Built with Kreate 5.6.3 and Gradle 9.9.3.** The build tools are the newest released ones; the dependencies of
+  the published modules are the same as in 2.5.0, and `kore-core`, `kore-testing` and `kore-serialization` are
+  unchanged from it.
+- **Knot, kontext and Kreate are bound to the internal API they use.** `AGENTS.md` lists Knot 1.2.0 with `guard`,
+  pinned by `GuardTest`, kontext 1.1.0 with `OrderedMap` and `SafeText.quoted`, pinned by `OrderedMapTest` and
+  `SafeTextTest`, and Kreate 5.6.3 with `WorkBudget`, pinned by `WorkBudgetTest`, all built against `kore-core`
+  2.5.0, so they change only in a major version of Kore.
+- **A push to `develop` or `main` is checked on macOS.** The pipeline runs the check stage on `macos-latest` next to
+  Ubuntu and Windows, and takes the distribution of Gradle with a longer timeout and three attempts.
+
 ## 2.5.0 - 2026-11-26
 
 ### Added
