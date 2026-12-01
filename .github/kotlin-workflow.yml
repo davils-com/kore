@@ -29,14 +29,16 @@ check:
 
 policy:
   # The path checks of kore-core behave differently on Windows, so develop, main and a tag run there too.
+  # A push to develop or main is checked on macOS as well. A tag is not: a job that waits for a macOS
+  # runner has no time limit, and the release would wait with it.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
