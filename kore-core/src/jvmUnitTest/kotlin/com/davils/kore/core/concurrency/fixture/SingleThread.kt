@@ -35,7 +35,7 @@ internal class SingleThread : AutoCloseable {
     }
 
     fun awaitIdle() {
-        val marker = executor.submit(Runnable {})
+        val marker = executor.submit {}
         marker.get(PATIENCE_SECONDS, TimeUnit.SECONDS)
     }
 

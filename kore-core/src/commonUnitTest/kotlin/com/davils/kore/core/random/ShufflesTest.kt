@@ -45,8 +45,8 @@ class ShufflesTest : FunSpec({
         }
 
         test("follows its source, so a fixed source gives a fixed order") {
-            val first = listOf("a", "b", "c", "d").shuffled(Entropy { 0L })
-            val second = listOf("a", "b", "c", "d").shuffled(Entropy { 0L })
+            val first = listOf("a", "b", "c", "d").shuffled { 0L }
+            val second = listOf("a", "b", "c", "d").shuffled { 0L }
 
             first shouldBe second
             first shouldBe listOf("b", "c", "d", "a")

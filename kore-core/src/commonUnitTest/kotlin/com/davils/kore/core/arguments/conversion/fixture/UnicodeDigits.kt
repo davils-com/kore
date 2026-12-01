@@ -32,7 +32,8 @@ private val basicPlaneDigits: List<Int> = (LAST_ASCII + 1..LAST_BASIC_PLANE).fil
     codePoint.toChar().category == CharCategory.DECIMAL_DIGIT_NUMBER
 }
 
-private val foreignCodePoints: List<Int> = basicPlaneDigits + (FIRST_MATHEMATICAL_DIGIT..LAST_MATHEMATICAL_DIGIT)
+private val foreignCodePoints: List<Int> =
+    basicPlaneDigits + (FIRST_MATHEMATICAL_DIGIT..LAST_MATHEMATICAL_DIGIT).toList()
 
 private val foreignDigits: List<String> = foreignCodePoints.map { codePoint -> textOf(codePoint) }
 

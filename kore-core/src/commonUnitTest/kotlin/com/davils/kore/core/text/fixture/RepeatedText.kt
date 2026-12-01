@@ -18,7 +18,7 @@ package com.davils.kore.core.text.fixture
 
 internal class RepeatedText(override val length: Int, private val character: Char) : CharSequence {
     override fun get(index: Int): Char {
-        require(index in 0..<length) { "The index $index lies outside the text of length $length" }
+        require(index in indices) { "The index $index lies outside the text of length $length" }
         return character
     }
 

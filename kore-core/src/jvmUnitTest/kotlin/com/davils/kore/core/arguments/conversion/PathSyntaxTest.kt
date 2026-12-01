@@ -100,7 +100,7 @@ class PathSyntaxTest : FunSpec({
         }
 
         test("that names an alternate data stream is refused") {
-            listOf("file.txt:hidden", "C:\\dir\\file::\$DATA", "dir:stream\\x", "1:\\x").forEach { raw ->
+            listOf("file.txt:hidden", $$"C:\\dir\\file::$DATA", "dir:stream\\x", "1:\\x").forEach { raw ->
                 withClue(raw) { onWindows(raw) shouldBe STREAM }
             }
         }

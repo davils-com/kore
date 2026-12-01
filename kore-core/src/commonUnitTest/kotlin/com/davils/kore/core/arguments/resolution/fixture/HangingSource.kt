@@ -23,5 +23,5 @@ import kotlinx.coroutines.awaitCancellation
 internal class HangingSource : ValueSource {
     override val name: String = "hanging"
 
-    override suspend fun read(parameter: ParameterInfo): String? = awaitCancellation()
+    override suspend fun read(parameter: ParameterInfo): String = awaitCancellation()
 }

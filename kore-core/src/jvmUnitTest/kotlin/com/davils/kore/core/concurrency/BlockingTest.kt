@@ -54,6 +54,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicReferenceArray
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val ANSWER: Int = 42
 private const val PATIENCE: Long = 5
@@ -182,7 +183,7 @@ class BlockingTest : FunSpec({
             withSingleThread { worker ->
                 withContext(worker.dispatcher) {
                     shouldThrow<TimeoutCancellationException> {
-                        withTimeout(TIMEOUT_MILLISECONDS) {
+                        withTimeout(TIMEOUT_MILLISECONDS.milliseconds) {
                             blocking(worker.dispatcher, onCancel = { stopped.countDown() }) {
                                 released.set(stopped.await(PATIENCE, TimeUnit.SECONDS))
                             }

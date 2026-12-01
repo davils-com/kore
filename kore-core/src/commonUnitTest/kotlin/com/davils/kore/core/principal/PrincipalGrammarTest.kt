@@ -133,7 +133,7 @@ class PrincipalGrammarTest : FunSpec({
         }
 
         test("count the braille pattern blank as blank, and as whitespace at their edges, but not inside") {
-            refusalOf { Principal(BRAILLE_PATTERN_BLANK + " ") }.code shouldBe PrincipalViolationCodes.BLANK_ID
+            refusalOf { Principal("$BRAILLE_PATTERN_BLANK ") }.code shouldBe PrincipalViolationCodes.BLANK_ID
             listOf(ALICE + BRAILLE_PATTERN_BLANK, BRAILLE_PATTERN_BLANK + ALICE).forEach { id ->
                 refusalOf { Principal(id) }.code shouldBe PrincipalViolationCodes.SURROUNDING_WHITESPACE
             }

@@ -42,7 +42,7 @@ private const val SERVED: String = "/srv/app"
 
 private fun withinConverter(base: Path): Converter<Path> = Converters.path(PathRequirement.Within(base))
 
-private fun refusal(converter: Converter<Path>, path: Path): String? =
+private fun refusal(converter: Converter<Path>, path: Path): String =
     shouldThrow<ConversionException> { converter.convert(path.toString()) }.message
 
 class PathConfinementTest : FunSpec({

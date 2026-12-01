@@ -56,16 +56,6 @@ private fun typedFailure(vararg argv: String): ParameterViolation = shouldThrow<
     Typed().load(argv.toList(), NO_ENVIRONMENT)
 }.violations.single()
 
-private fun located(vararg argv: String): Located {
-    val parameters = Located()
-    parameters.load(argv.toList(), NO_ENVIRONMENT)
-    return parameters
-}
-
-private fun locatedFailure(vararg argv: String): ParameterViolation = shouldThrow<ParameterException> {
-    Located().load(argv.toList(), NO_ENVIRONMENT)
-}.violations.single()
-
 private fun pathFailure(vararg argv: String): ParameterViolation.ConversionFailure {
     val violation = shouldThrow<ParameterException> {
         RequiredPaths().load(argv.toList(), NO_ENVIRONMENT)
@@ -139,11 +129,16 @@ class ParametersConversionTest : FunSpec({
 
     context("a URI") {
         test("is read") {
-            located("--endpoint=$ENDPOINT").endpoint shouldBe URI(ENDPOINT)
+            val parameters = Located()
+            parameters.load(listOf("--endpoint=$ENDPOINT"), NO_ENVIRONMENT)
+            parameters.endpoint shouldBe URI(ENDPOINT)
         }
 
         test("that is malformed is rejected with the reason the parser gave") {
-            val violation = locatedFailure("--endpoint=http://a b")
+            val failure = shouldThrow<ParameterException> {
+                Located().load(listOf("--endpoint=http://a b"), NO_ENVIRONMENT)
+            }
+            val violation = failure.violations.single()
 
             violation.shouldBeInstanceOf<ParameterViolation.ConversionFailure>()
             violation.reason shouldStartWith "is not a valid URI: "

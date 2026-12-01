@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val ALICE: String = "alice"
 private const val BOB: String = "bob"
@@ -90,7 +91,7 @@ class PrincipalContextTest : FunSpec({
 
             withPrincipal(principal(ALICE)) {
                 launch {
-                    delay(LATER_MILLIS)
+                    delay(LATER_MILLIS.milliseconds)
                     seen = currentPrincipal()
                 }
             }

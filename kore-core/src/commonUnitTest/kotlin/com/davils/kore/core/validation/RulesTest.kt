@@ -97,10 +97,10 @@ class RulesTest : FunSpec({
             val codes = codesOf {
                 positive(Shape::level, Duration.ZERO)
                 positive(Shape::level, Duration.INFINITE)
-                positive(Shape::level, -1.seconds)
+                positive(Shape::level, (-1).seconds)
                 nonNegative(Shape::level, Duration.INFINITE)
                 nonNegative(Shape::level, -Duration.INFINITE)
-                nonNegative(Shape::level, -1.seconds)
+                nonNegative(Shape::level, (-1).seconds)
             }
 
             codes shouldContainExactly List(LONGEST + 2) { ViolationCode.OUT_OF_RANGE }
@@ -108,7 +108,7 @@ class RulesTest : FunSpec({
 
         test("name the rule without the value") {
             messageOf { positive(Shape::level, Duration.INFINITE) } shouldBe "must be a positive, finite duration"
-            messageOf { nonNegative(Shape::level, -1.seconds) } shouldBe "must be zero or a positive, finite duration"
+            messageOf { nonNegative(Shape::level, (-1).seconds) } shouldBe "must be zero or a positive, finite duration"
         }
     }
 
@@ -204,7 +204,7 @@ class RulesTest : FunSpec({
                     atMost(property = Shape::queueSize, value = SECRET_NUMBER, maximum = 0L)
                     maxLength(Shape::level, SECRET, 1)
                     notBlank(Shape::level, "")
-                    inRange(Shape::queueSize, number, 0..-1)
+                    inRange(Shape::queueSize, number, IntRange.EMPTY)
                 }
 
                 result.violations.forEach { violation ->
