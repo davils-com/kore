@@ -25,7 +25,7 @@ private const val UNNAMED_TYPE: String = "value"
  * one a type name. The text a converter receives from the command line, the environment or a source is untrusted input
  * of at most [com.davils.kore.core.arguments.ParameterLimits.maxArgumentLength] UTF-16 code units; a converter
  * refuses what it cannot read by throwing a [ConversionException]. Any other exception is contained as well and
- * reported as a conversion failure, except an [InterruptedException], a
+ * reported as a conversion failure, except an `InterruptedException`, a
  * [kotlin.coroutines.cancellation.CancellationException] or an [Error], which escape the load. A converter is called on
  * the thread that loads the schema; one that is shared between schemas loaded at the same time must be thread-safe.
  *

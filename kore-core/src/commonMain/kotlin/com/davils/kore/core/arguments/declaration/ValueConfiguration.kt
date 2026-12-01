@@ -58,7 +58,7 @@ public open class ValueConfiguration<T : Any> internal constructor() : Parameter
      * [com.davils.kore.core.arguments.report.ParameterViolation.ValidationFailure], and a warning ends up in
      * [com.davils.kore.core.arguments.Parameters.warnings]. Their messages may contain the value and are escaped
      * when shown, except for a sensitive parameter, whose messages are withheld. A rule that throws is contained: the
-     * value counts as invalid and the violation has a constant message and no cause, while an [InterruptedException], a
+     * value counts as invalid and the violation has a constant message and no cause, while an `InterruptedException`, a
      * [kotlin.coroutines.cancellation.CancellationException] or an [Error] escapes the load. A rule runs on the thread
      * that loads the schema and must not keep the scope.
      *

@@ -29,13 +29,13 @@ private const val FOREIGN_MESSAGE: String =
  * Two kinds of throwables are never contained:
  *
  * - A [CancellationException], because it ends a coroutine and must reach the coroutine that is being cancelled.
- * - A failure of the platform. On the JVM these are a [VirtualMachineError], such as an [OutOfMemoryError] or a
- *   [StackOverflowError], after which the virtual machine cannot be trusted to continue, and an
+ * - A failure of the platform. On the JVM these are a `VirtualMachineError`, such as an `OutOfMemoryError` or a
+ *   `StackOverflowError`, after which the virtual machine cannot be trusted to continue, and an
  *   `InterruptedException`, for which the interrupt flag of the current thread is set again before it is thrown, so
  *   that the thread stays interrupted. On WebAssembly there is no such failure: a trap of the engine, such as an
  *   exhausted stack, ends the program without ever reaching Kotlin code.
  *
- * Every other throwable returns normally, every other [Error] included: a [LinkageError] of a missing or broken
+ * Every other throwable returns normally, every other [Error] included: a `LinkageError` of a missing or broken
  * class, an [AssertionError] or a [NotImplementedError] is a failure of the code that threw it, and a caller that
  * isolates foreign code is meant to contain it.
  *
@@ -56,7 +56,7 @@ public fun Throwable.rethrowIfFatal() {
  * `contained` is the replacement for [runCatching] wherever foreign code runs, such as a callback, a converter or a
  * rule of a caller: [runCatching] also catches the cancellation of a coroutine and the failures of the platform and
  * hides them in a failed result. `contained` throws them again as [rethrowIfFatal] describes, so a [CancellationException]
- * and, on the JVM, a [VirtualMachineError] and an `InterruptedException` pass through, the latter with the interrupt
+ * and, on the JVM, a `VirtualMachineError` and an `InterruptedException` pass through, the latter with the interrupt
  * flag of the thread set again. Every other throwable, every other [Error] included, becomes a failed result, as it
  * was thrown.
  *
@@ -71,7 +71,7 @@ public fun Throwable.rethrowIfFatal() {
  * @param block the code to run.
  * @return the result of [block], or a failed result with the throwable it threw.
  * @throws CancellationException if [block] threw one.
- * @throws Throwable a failure of the platform that [block] threw, such as an [OutOfMemoryError] on the JVM.
+ * @throws Throwable a failure of the platform that [block] threw, such as an `OutOfMemoryError` on the JVM.
  * @since 2.1.0
  */
 public inline fun <R> contained(block: () -> R): Result<R> {
@@ -103,7 +103,7 @@ public inline fun <R> contained(block: () -> R): Result<R> {
  * @return the result of [block], or a failed result with the throwable it threw, or with an [IllegalStateException]
  * whose cause is a cancellation that did not come from the calling coroutine.
  * @throws CancellationException if the calling coroutine is cancelled and [block] threw a cancellation.
- * @throws Throwable a failure of the platform that [block] threw, such as an [OutOfMemoryError] on the JVM.
+ * @throws Throwable a failure of the platform that [block] threw, such as an `OutOfMemoryError` on the JVM.
  * @since 2.1.0
  */
 public suspend inline fun <R> attempted(block: () -> R): Result<R> {

@@ -189,7 +189,7 @@ public abstract class Parameters(
      * @throws IllegalStateException if the schema was already loaded or is being loaded.
      * @throws IllegalArgumentException if a parameter group names a property that is not a parameter of this schema.
      * @throws InterruptedException if a converter or a validation rule was interrupted.
-     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an [OutOfMemoryError].
+     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an `OutOfMemoryError`.
      * @since 1.0.0
      */
     public fun load(argv: Array<out String>) {
@@ -212,7 +212,7 @@ public abstract class Parameters(
      * @throws IllegalStateException if the schema was already loaded or is being loaded.
      * @throws IllegalArgumentException if a parameter group names a property that is not a parameter of this schema.
      * @throws InterruptedException if a converter or a validation rule was interrupted.
-     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an [OutOfMemoryError].
+     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an `OutOfMemoryError`.
      * @since 1.0.0
      */
     public fun load(argv: List<String>, environment: Map<String, String> = processEnvironment()) {
@@ -247,7 +247,7 @@ public abstract class Parameters(
      * @throws InterruptedException if a converter, a validation rule or a source was interrupted.
      * @throws kotlin.coroutines.cancellation.CancellationException if the calling coroutine was cancelled.
      * @throws VirtualMachineError if a converter, a validation rule or a source threw one, such as an
-     * [OutOfMemoryError].
+     * `OutOfMemoryError`.
      * @since 1.0.0
      */
     public suspend fun load(

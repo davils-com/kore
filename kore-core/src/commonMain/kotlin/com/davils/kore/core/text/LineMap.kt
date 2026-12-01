@@ -134,7 +134,7 @@ public class LineMap private constructor(private val text: String) {
      * Returns the column of [offset] counted in Unicode code points instead of UTF-16 code units.
      *
      * A surrogate pair counts as one code point and a lone surrogate as one of its own, so the result equals
-     * [String.codePointCount] from the start of the line to [offset], also for an offset between the two halves of a
+     * `String.codePointCount` from the start of the line to [offset], also for an offset between the two halves of a
      * pair. The column counts neither grapheme clusters nor display width: a combining mark counts as a code point of
      * its own, and a wide character counts once although a terminal shows it in two columns. The cost of a call does
      * not grow with the length of the line.

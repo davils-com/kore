@@ -19,7 +19,6 @@ package com.davils.kore.core.size
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.checked
-import com.davils.kore.core.validation.violation.ViolationCode
 import kotlin.reflect.KProperty
 
 /**
@@ -50,7 +49,8 @@ public fun ValidationScope.dataSize(property: KProperty<*>, text: String): DataS
 /**
  * Reports an error at [property] unless [value] is larger than zero bytes.
  *
- * The violation has the code [ViolationCode.OUT_OF_RANGE] and the message `must be larger than 0 B`.
+ * The violation has the code [com.davils.kore.core.validation.violation.ViolationCode.OUT_OF_RANGE] and the message
+ * `must be larger than 0 B`.
  *
  * @receiver the validation that collects the violation.
  * @param property the property the value belongs to; the violation is reported at it.

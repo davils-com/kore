@@ -16,15 +16,14 @@
 
 package com.davils.kore.core.validation
 
-import com.davils.kore.core.validation.violation.ViolationCode
 import kotlin.reflect.KProperty
 
 /**
  * Reports an error at [property] if [value] is below [minimum].
  *
- * The violation has the code [ViolationCode.OUT_OF_RANGE] and a message that names [minimum], such as `must be at
- * least 1s`; it never quotes [value]. The bound is shown through its `toString` and escaped when the violation is
- * shown.
+ * The violation has the code [com.davils.kore.core.validation.violation.ViolationCode.OUT_OF_RANGE] and a message
+ * that names [minimum], such as `must be at least 1s`; it never quotes [value]. The bound is shown through its
+ * `toString` and escaped when the violation is shown.
  *
  * @receiver the validation that collects the violation.
  * @param T the type of the value, which can be compared.
@@ -40,8 +39,8 @@ public fun <T : Comparable<T>> ValidationScope.atLeast(property: KProperty<*>, v
 /**
  * Reports an error at [property] if [value] is above [maximum].
  *
- * The violation has the code [ViolationCode.OUT_OF_RANGE] and a message that names [maximum], such as `must be at
- * most 64 KiB`; it never quotes [value].
+ * The violation has the code [com.davils.kore.core.validation.violation.ViolationCode.OUT_OF_RANGE] and a message
+ * that names [maximum], such as `must be at most 64 KiB`; it never quotes [value].
  *
  * @receiver the validation that collects the violation.
  * @param T the type of the value, which can be compared.
@@ -57,8 +56,8 @@ public fun <T : Comparable<T>> ValidationScope.atMost(property: KProperty<*>, va
 /**
  * Reports an error at [property] unless [value] lies in [range], both ends included.
  *
- * The violation has the code [ViolationCode.OUT_OF_RANGE] and a message that names both ends, such as `must lie
- * between 1 and 65535`; it never quotes [value].
+ * The violation has the code [com.davils.kore.core.validation.violation.ViolationCode.OUT_OF_RANGE] and a message
+ * that names both ends, such as `must lie between 1 and 65535`; it never quotes [value].
  *
  * @receiver the validation that collects the violation.
  * @param T the type of the value, which can be compared.

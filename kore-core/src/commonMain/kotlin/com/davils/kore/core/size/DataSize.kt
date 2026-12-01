@@ -56,7 +56,7 @@ public value class DataSize(public val bytes: Long) : Comparable<DataSize> {
     override fun compareTo(other: DataSize): Int = bytes.compareTo(other.bytes)
 
     /**
-     * Adds [other] to this size, exactly as [Math.addExact] adds two numbers.
+     * Adds [other] to this size, exactly as `Math.addExact` adds two numbers.
      *
      * @param other the size to add.
      * @return the sum of both sizes.
@@ -84,7 +84,7 @@ public value class DataSize(public val bytes: Long) : Comparable<DataSize> {
     }
 
     /**
-     * Multiplies this size by [factor], exactly as [Math.multiplyExact] multiplies two numbers.
+     * Multiplies this size by [factor], exactly as `Math.multiplyExact` multiplies two numbers.
      *
      * @param factor how many times this size is taken, zero or more.
      * @return the product, [ZERO] if [factor] is zero.
@@ -101,7 +101,7 @@ public value class DataSize(public val bytes: Long) : Comparable<DataSize> {
     }
 
     /**
-     * Multiplies this size by [factor], exactly as [Math.multiplyExact] multiplies two numbers.
+     * Multiplies this size by [factor], exactly as `Math.multiplyExact` multiplies two numbers.
      *
      * @param factor how many times this size is taken, zero or more.
      * @return the product, [ZERO] if [factor] is zero.
