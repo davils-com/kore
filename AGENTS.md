@@ -237,6 +237,9 @@ nothing, as its KDoc says.
   | Knot 1.2.0 | `kore-core` 2.5.0 | `guard` | `GuardTest` |
   | kontext 1.1.0 | `kore-core` 2.5.0 | `OrderedMap`, `SafeText.quoted` | `OrderedMapTest`, `SafeTextTest` |
   | Kreate 5.6.3 | `kore-core` 2.5.0 | `WorkBudget` | `WorkBudgetTest` |
+  | Knot 2.0.0 | `kore-core` 2.5.2 | `SafeText.text`, `SafeText.quoted`, `SafeText.isSafe`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `DavilsPlatformBinding` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `DavilsPlatformBindingTest` |
+  | Katalog 1.0.0 | `kore-core` 2.5.2 | `SafeText.quoted`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`, `DavilsPlatformBinding`, `NativeLibrary`, `NativeLoader`, `NativeResult`, `grownDelay`, `equalJitter`, `WorkBudget` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `OrderedMapTest`, `DavilsPlatformBindingTest`, `NativeLibraryTest`, `NativeResultTest`, `GrowthTest`, `SpreadsTest`, `WorkBudgetTest` |
+  | Konfig 1.0.0 | `kore-core` 2.5.2 | `SafeText.text`, `SafeText.quoted`, `SafeText.isSafe`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`, `OrderedSet`, `DavilsPlatformBinding` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `OrderedMapTest`, `OrderedSetTest`, `DavilsPlatformBindingTest` |
 
   Before every release, read the diff of these tests against the last release tag; it shows no changed or removed
   assertion:
