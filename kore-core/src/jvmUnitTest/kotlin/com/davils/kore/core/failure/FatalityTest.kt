@@ -25,8 +25,8 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.util.concurrent.CancellationException
 import java.util.concurrent.FutureTask
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val ANSWER: Int = 42
@@ -37,11 +37,6 @@ private fun brokenCall(failure: Throwable): Int = throw failure
 
 class FatalityTest : FunSpec({
     context("a failure of the virtual machine") {
-        test("passes through contained unchanged") {
-            shouldThrow<StackOverflowError> { contained { brokenCall(StackOverflowError()) } }
-            shouldThrow<OutOfMemoryError> { contained { brokenCall(OutOfMemoryError()) } }
-        }
-
         test("passes through attempted unchanged") {
             shouldThrow<OutOfMemoryError> { attempted { brokenCall(OutOfMemoryError()) } }
         }
@@ -59,12 +54,6 @@ class FatalityTest : FunSpec({
     }
 
     context("an interruption") {
-        test("passes through contained after restoring the flag") {
-            shouldThrow<InterruptedException> { contained { brokenCall(InterruptedException()) } }
-
-            interruptionWasRestored() shouldBe true
-        }
-
         test("passes through attempted after restoring the flag") {
             shouldThrow<InterruptedException> { attempted { brokenCall(InterruptedException()) } }
 
@@ -79,20 +68,14 @@ class FatalityTest : FunSpec({
     }
 
     context("an error of the code that threw it") {
-        test("is contained as it was thrown") {
+        test("is contained by isolated as it was thrown") {
             val errors = listOf(AssertionError("assumed"), NotImplementedError("later"), NoClassDefFoundError("gone"))
 
-            errors.forEach { error -> contained { brokenCall(error) }.exceptionOrNull() shouldBeSameInstanceAs error }
+            errors.forEach { error -> isolated { brokenCall(error) }.exceptionOrNull() shouldBeSameInstanceAs error }
         }
     }
 
     context("a cancellation from a Java future") {
-        test("passes through contained") {
-            shouldThrow<CancellationException> {
-                contained { brokenCall(java.util.concurrent.CancellationException("cancelled")) }
-            }
-        }
-
         test("is contained by isolated") {
             val future = FutureTask { ANSWER }
             future.cancel(false)
@@ -100,7 +83,7 @@ class FatalityTest : FunSpec({
             val failure = isolated { future.get() }.exceptionOrNull()
 
             val wrapped = failure.shouldBeInstanceOf<IllegalStateException>()
-            wrapped.cause.shouldBeInstanceOf<java.util.concurrent.CancellationException>()
+            wrapped.cause.shouldBeInstanceOf<CancellationException>()
         }
     }
 

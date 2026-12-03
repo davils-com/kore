@@ -87,7 +87,7 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   Experimental Kotlin API is allowed only through a local `@OptIn` and never appears in a public signature.
 - **Shared building blocks first.** Foreign code, such as a callback, a converter or a value source, runs through
   `isolated` when it cannot suspend and through `attempted` when it can, never through a bare `runCatching`, which
-  swallows cancellations, and never through `contained`, which lets a foreign cancellation end a coroutine silently.
+  swallows cancellations.
   The grammar of a name is checked by a `NameRule` or a hand-written scanner, never by a `Regex`, whose engine differs
   between the JVM and Wasm and may backtrack. A result with a typed failure is an `Outcome`, waiting for admitted work goes through an
   `AdmissionGate`, and a duplicate check uses `duplicates`. A copy of one of them is refactored onto it.

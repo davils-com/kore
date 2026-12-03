@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Removed
+
+- **`contained` is removed; foreign code runs through `isolated` or `attempted`.** It threw every
+  `CancellationException` on, and a cancellation that foreign code throws is mostly not the caller's own: thrown on,
+  it ended the calling coroutine silently. Code that does not suspend runs through `isolated`, code that suspends
+  through `attempted`; the compiler refuses a suspending block in `isolated`, whose block is `crossinline`. A `return`
+  out of the block moves behind the call, such as `isolated { ... }.getOrElse { return ... }`. No use was left that
+  neither of them covers.
+- **The removal breaks the source everywhere and may break the binary on Wasm.** On the JVM, `contained` was
+  inlined into the bytecode of its callers, which call only the `@PublishedApi` function `containedFailure`; it
+  stays, so a JVM library compiled against an earlier Kore runs on 3.0.0 unchanged. A klib may keep the call of
+  `contained` until the final Wasm binary is linked, so a library compiled against an earlier Kore that calls
+  `contained` has to be built again with `isolated` or `attempted` before a Wasm application uses it with 3.0.0. The removal skips the deprecation cycle of
+  at least one minor release that `AGENTS.md` asks for, by decision of the maintainer.
+
+### Changed
+
+- **The KDoc of `rethrowIfFatal`, `attempted`, `isolated` and `nextFraction` points to `isolated` and `attempted`.**
+  `rethrowIfFatal` belongs where every cancellation is the caller's own, and the tests pin that `isolated` contains an
+  `Error` of the code that threw it as it was thrown.
+
 ## 2.6.0 - 2026-12-03
 
 ### Added

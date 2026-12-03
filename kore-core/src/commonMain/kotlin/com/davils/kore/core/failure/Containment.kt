@@ -41,9 +41,11 @@ private const val FOREIGN_MESSAGE: String =
  *
  * The throwable is thrown as it is, never wrapped and never changed, and nothing is logged.
  *
- * A [CancellationException] that code which cannot suspend threw does not belong to any coroutine: a `catch` around
- * such code that calls `rethrowIfFatal` lets a foreign cancellation end the calling coroutine silently. Such code runs
- * through [isolated] instead.
+ * A [CancellationException] that foreign code threw mostly does not belong to the calling coroutine: a `catch` around
+ * such code that calls `rethrowIfFatal` lets a foreign cancellation end the calling coroutine silently.
+ * `rethrowIfFatal` belongs where every cancellation is the caller's own. Foreign code runs through [isolated] when it
+ * does not suspend, which contains every cancellation, and through [attempted] when it suspends, which throws on only
+ * the cancellation of the calling coroutine.
  *
  * @throws Throwable this throwable, if it is a [CancellationException] or a failure of the platform.
  * @since 2.1.0
@@ -54,39 +56,6 @@ public fun Throwable.rethrowIfFatal() {
 }
 
 /**
- * Runs [block] and returns its result or the throwable it threw as a [Result], except for the throwables that no
- * caller may contain.
- *
- * `contained` is the replacement for [runCatching] wherever foreign code runs, such as a callback, a converter or a
- * rule of a caller: [runCatching] also catches the cancellation of a coroutine and the failures of the platform and
- * hides them in a failed result. `contained` throws them again as [rethrowIfFatal] describes, so a [CancellationException]
- * and, on the JVM, a `VirtualMachineError` and an `InterruptedException` pass through, the latter with the interrupt
- * flag of the thread set again. Every other throwable, every other [Error] included, becomes a failed result, as it
- * was thrown.
- *
- * Every [CancellationException] passes through, whether or not it comes from the cancellation of the caller, because
- * outside a coroutine there is no way to tell. A cancellation that foreign code throws is mostly not the caller's own,
- * and thrown on, it ends a calling coroutine silently. Foreign code that does not suspend, such as an observer, a
- * logger, a codec or a converter, therefore runs through [isolated], which contains every cancellation, and code that
- * suspends runs through [attempted], which contains a cancellation that does not belong to its caller.
- *
- * `contained` neither logs nor changes what it contains: a failed result holds the throwable of [block] itself, with
- * its message, its cause and its stack trace, so whoever shows it treats its message as foreign text.
- *
- * @param R the type of the result.
- * @param block the code to run.
- * @return the result of [block], or a failed result with the throwable it threw.
- * @throws CancellationException if [block] threw one.
- * @throws Throwable a failure of the platform that [block] threw, such as an `OutOfMemoryError` on the JVM.
- * @since 2.1.0
- */
-public inline fun <R> contained(block: () -> R): Result<R> {
-    val result = runCatching(block)
-    val failure = result.exceptionOrNull() ?: return result
-    return Result.failure(containedFailure(failure, isOwnCancellation = true))
-}
-
-/**
  * Runs [block], which cannot suspend, and returns its result or the throwable it threw as a [Result], every
  * [CancellationException] included.
  *
@@ -94,12 +63,12 @@ public inline fun <R> contained(block: () -> R): Result<R> {
  * codec, an interceptor, a converter or a source of entropy. Such code takes no part in the cancellation of a
  * coroutine, so a [CancellationException] it throws never belongs to its caller. It comes from somewhere else, such as
  * `Future.get()` on a cancelled `java.util.concurrent.Future`, `ChannelResult.getOrThrow()` on a cancelled channel or
- * `runBlocking` around an expired `withTimeout`. Thrown on, as [contained] does, it would end a calling coroutine
- * silently, as if it had been cancelled, and no handler would ever see the failure; outside a coroutine it would
- * escape as an exception that nobody expects. `isolated` returns a failed result with an [IllegalStateException]
- * instead, which has a constant message and the cancellation as its cause, as [attempted] does for a cancellation
- * that does not come from its caller. The cancellation itself is never the failure of the result, so a later
- * [Result.getOrThrow] cannot cancel a coroutine either.
+ * `runBlocking` around an expired `withTimeout`. Thrown on, it would end a calling coroutine silently, as if it had
+ * been cancelled, and no handler would ever see the failure; outside a coroutine it would escape as an exception that
+ * nobody expects. `isolated` returns a failed result with an [IllegalStateException] instead, which has a constant
+ * message and the cancellation as its cause, as [attempted] does for a cancellation that does not come from its
+ * caller. The cancellation itself is never the failure of the result, so a later [Result.getOrThrow] cannot cancel a
+ * coroutine either.
  *
  * The failures of the platform pass through as [rethrowIfFatal] describes: on the JVM a `VirtualMachineError`, and an
  * `InterruptedException` with the interrupt flag of the thread set again. Every other throwable, every [Error] that is
@@ -130,8 +99,9 @@ public inline fun <R> isolated(crossinline block: () -> R): Result<R> {
  * Runs [block] in a coroutine and returns its result or the throwable it threw as a [Result], passing on only the
  * cancellation of the calling coroutine itself.
  *
- * `attempted` contains what [contained] contains and passes on the failures of the platform the same way. It differs
- * in how it treats a [CancellationException] that [block] throws:
+ * `attempted` is the containment of foreign code that suspends; code that does not suspend runs through [isolated].
+ * It contains every throwable that [isolated] contains and passes on the failures of the platform the same way. It
+ * differs in how it treats a [CancellationException] that [block] throws:
  *
  * - If the calling coroutine is no longer active, the exception belongs to its cancellation and is thrown again as
  *   it is, so the coroutine ends as it should.

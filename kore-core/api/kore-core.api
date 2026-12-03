@@ -699,7 +699,6 @@ public abstract class com/davils/kore/core/dsl/ValidatingBuilder : com/davils/ko
 
 public final class com/davils/kore/core/failure/ContainmentKt {
 	public static final fun attempted (Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun contained (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public static final fun containedFailure (Ljava/lang/Throwable;Z)Ljava/lang/Throwable;
 	public static final fun isolated (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public static final fun rethrowIfFatal (Ljava/lang/Throwable;)V

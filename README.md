@@ -135,13 +135,16 @@ val limit = 64.mebibytes
 
 ```kotlin
 val loaded = attempted { plugin.load() }          // a Result; passes on only the caller's own cancellation
+val shown = isolated { formatter.format(event) }  // code that cannot suspend; contains every cancellation
 val port: Outcome<Int, String> = readPort(text)   // Success or Failure, with a typed failure
 val id = NameRule.QUALIFIED.requireValid(text, kind = "plugin id")
 val hint = closestMatch("--prot", listOf("--port", "--host"))   // "--port"
 ```
 
-`contained` and `attempted` replace `runCatching` around foreign code: they never swallow a cancellation or a failure
-of the virtual machine. `NameRule` checks names in one linear pass without a regular expression.
+`isolated` and `attempted` replace `runCatching` around foreign code: `isolated` for code that does not suspend,
+`attempted` for code that suspends. Neither lets a foreign cancellation end the calling coroutine, and neither
+swallows the caller's own cancellation or a failure of the virtual machine.
+`NameRule` checks names in one linear pass without a regular expression.
 
 ### Sizes, rules and diagnostics
 

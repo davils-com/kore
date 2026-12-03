@@ -24,7 +24,7 @@ private const val FRACTION_SCALE: Double = 1.0 / (1L shl 53)
  *
  * The fraction is built from the 53 most significant of the 64 bits of one call of [Entropy.nextLong], so it is exact
  * as a [Double] and never reaches one. A failure of the source reaches the caller unchanged; a caller that must not
- * fail runs the call through [com.davils.kore.core.failure.contained] and chooses its own fallback.
+ * fail runs the call through [com.davils.kore.core.failure.isolated] and chooses its own fallback.
  *
  * @return the fraction.
  * @since 2.5.0

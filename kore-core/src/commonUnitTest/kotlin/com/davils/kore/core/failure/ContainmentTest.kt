@@ -42,32 +42,6 @@ private const val FOREIGN_MESSAGE: String =
 private fun brokenCall(failure: Throwable): Int = throw failure
 
 class ContainmentTest : FunSpec({
-    context("contained") {
-        test(RETURNS_THE_RESULT) {
-            contained { ANSWER }.getOrNull() shouldBe ANSWER
-        }
-
-        test(CONTAINS_AS_THROWN) {
-            val failure = IllegalStateException(BROKEN)
-
-            contained { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
-        }
-
-        test("contains an error that is no failure of the platform") {
-            val failure = NotImplementedError("later")
-
-            contained { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
-        }
-
-        test("passes on every cancellation unchanged") {
-            val cancellation = CancellationException("stop")
-
-            val thrown = shouldThrow<CancellationException> { contained { brokenCall(cancellation) } }
-
-            thrown shouldBeSameInstanceAs cancellation
-        }
-    }
-
     context("isolated") {
         test(RETURNS_THE_RESULT) {
             isolated { ANSWER }.getOrNull() shouldBe ANSWER
