@@ -19,8 +19,17 @@ package com.davils.kore.core.failure
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import java.util.concurrent.FutureTask
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
+
+private const val ANSWER: Int = 42
 
 private fun interruptionWasRestored(): Boolean = Thread.interrupted()
 
@@ -35,6 +44,11 @@ class FatalityTest : FunSpec({
 
         test("passes through attempted unchanged") {
             shouldThrow<OutOfMemoryError> { attempted { brokenCall(OutOfMemoryError()) } }
+        }
+
+        test("passes through isolated unchanged") {
+            shouldThrow<StackOverflowError> { isolated { brokenCall(StackOverflowError()) } }
+            shouldThrow<OutOfMemoryError> { isolated { brokenCall(OutOfMemoryError()) } }
         }
 
         test("leaves the thread not interrupted") {
@@ -56,6 +70,12 @@ class FatalityTest : FunSpec({
 
             interruptionWasRestored() shouldBe true
         }
+
+        test("passes through isolated after restoring the flag") {
+            shouldThrow<InterruptedException> { isolated { brokenCall(InterruptedException()) } }
+
+            interruptionWasRestored() shouldBe true
+        }
     }
 
     context("an error of the code that threw it") {
@@ -71,6 +91,26 @@ class FatalityTest : FunSpec({
             shouldThrow<CancellationException> {
                 contained { brokenCall(java.util.concurrent.CancellationException("cancelled")) }
             }
+        }
+
+        test("is contained by isolated") {
+            val future = FutureTask { ANSWER }
+            future.cancel(false)
+
+            val failure = isolated { future.get() }.exceptionOrNull()
+
+            val wrapped = failure.shouldBeInstanceOf<IllegalStateException>()
+            wrapped.cause.shouldBeInstanceOf<java.util.concurrent.CancellationException>()
+        }
+    }
+
+    context("an expired timeout inside runBlocking") {
+        test("is contained by isolated") {
+            val result = isolated { runBlocking { withTimeout(1.milliseconds) { awaitCancellation() } } }
+            val failure = result.exceptionOrNull()
+
+            val wrapped = failure.shouldBeInstanceOf<IllegalStateException>()
+            wrapped.cause.shouldBeInstanceOf<TimeoutCancellationException>()
         }
     }
 })

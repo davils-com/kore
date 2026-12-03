@@ -41,6 +41,10 @@ private const val FOREIGN_MESSAGE: String =
  *
  * The throwable is thrown as it is, never wrapped and never changed, and nothing is logged.
  *
+ * A [CancellationException] that code which cannot suspend threw does not belong to any coroutine: a `catch` around
+ * such code that calls `rethrowIfFatal` lets a foreign cancellation end the calling coroutine silently. Such code runs
+ * through [isolated] instead.
+ *
  * @throws Throwable this throwable, if it is a [CancellationException] or a failure of the platform.
  * @since 2.1.0
  */
@@ -61,8 +65,10 @@ public fun Throwable.rethrowIfFatal() {
  * was thrown.
  *
  * Every [CancellationException] passes through, whether or not it comes from the cancellation of the caller, because
- * outside a coroutine there is no way to tell. Inside a coroutine, use [attempted], which contains a cancellation
- * that does not belong to its caller.
+ * outside a coroutine there is no way to tell. A cancellation that foreign code throws is mostly not the caller's own,
+ * and thrown on, it ends a calling coroutine silently. Foreign code that does not suspend, such as an observer, a
+ * logger, a codec or a converter, therefore runs through [isolated], which contains every cancellation, and code that
+ * suspends runs through [attempted], which contains a cancellation that does not belong to its caller.
  *
  * `contained` neither logs nor changes what it contains: a failed result holds the throwable of [block] itself, with
  * its message, its cause and its stack trace, so whoever shows it treats its message as foreign text.
@@ -78,6 +84,46 @@ public inline fun <R> contained(block: () -> R): Result<R> {
     val result = runCatching(block)
     val failure = result.exceptionOrNull() ?: return result
     return Result.failure(containedFailure(failure, isOwnCancellation = true))
+}
+
+/**
+ * Runs [block], which cannot suspend, and returns its result or the throwable it threw as a [Result], every
+ * [CancellationException] included.
+ *
+ * `isolated` is the containment of foreign code that does not suspend, such as an observer, a listener, a logger, a
+ * codec, an interceptor, a converter or a source of entropy. Such code takes no part in the cancellation of a
+ * coroutine, so a [CancellationException] it throws never belongs to its caller. It comes from somewhere else, such as
+ * `Future.get()` on a cancelled `java.util.concurrent.Future`, `ChannelResult.getOrThrow()` on a cancelled channel or
+ * `runBlocking` around an expired `withTimeout`. Thrown on, as [contained] does, it would end a calling coroutine
+ * silently, as if it had been cancelled, and no handler would ever see the failure; outside a coroutine it would
+ * escape as an exception that nobody expects. `isolated` returns a failed result with an [IllegalStateException]
+ * instead, which has a constant message and the cancellation as its cause, as [attempted] does for a cancellation
+ * that does not come from its caller. The cancellation itself is never the failure of the result, so a later
+ * [Result.getOrThrow] cannot cancel a coroutine either.
+ *
+ * The failures of the platform pass through as [rethrowIfFatal] describes: on the JVM a `VirtualMachineError`, and an
+ * `InterruptedException` with the interrupt flag of the thread set again. Every other throwable, every [Error] that is
+ * no failure of the platform included, becomes a failed result as it was thrown.
+ *
+ * [block] is `crossinline`, so the compiler refuses a call of a suspending function in it; foreign code that suspends
+ * runs through [attempted]. A cancellation that [block] throws is contained even while the calling coroutine is being
+ * cancelled, because [block] cannot tell: a caller that must stop once its coroutine is cancelled checks that itself
+ * after `isolated` returns.
+ *
+ * Nothing is logged and nothing is changed: a failed result holds the throwable of [block], or the cancellation as
+ * the cause, with its message, its cause and its stack trace, so whoever shows it treats its message as foreign text.
+ *
+ * @param R the type of the result.
+ * @param block the code to run, which cannot suspend.
+ * @return the result of [block], a failed result with the throwable it threw, or a failed result with an
+ * [IllegalStateException] whose cause is the cancellation it threw.
+ * @throws Throwable a failure of the platform that [block] threw, such as an `OutOfMemoryError` on the JVM.
+ * @since 2.6.0
+ */
+public inline fun <R> isolated(crossinline block: () -> R): Result<R> {
+    val result = runCatching { block() }
+    val failure = result.exceptionOrNull() ?: return result
+    return Result.failure(containedFailure(failure, isOwnCancellation = false))
 }
 
 /**

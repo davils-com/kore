@@ -24,23 +24,31 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val ANSWER: Int = 42
+private const val RETURNS_THE_RESULT: String = "returns the result of the block"
+private const val CONTAINS_AS_THROWN: String = "contains an exception as it was thrown"
+private const val BROKEN: String = "broken"
+private const val FOREIGN_MESSAGE: String =
+    "The attempt ended in a cancellation that did not come from the cancellation of its caller"
 
 private fun brokenCall(failure: Throwable): Int = throw failure
 
 class ContainmentTest : FunSpec({
     context("contained") {
-        test("returns the result of the block") {
+        test(RETURNS_THE_RESULT) {
             contained { ANSWER }.getOrNull() shouldBe ANSWER
         }
 
-        test("contains an exception as it was thrown") {
-            val failure = IllegalStateException("broken")
+        test(CONTAINS_AS_THROWN) {
+            val failure = IllegalStateException(BROKEN)
 
             contained { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
         }
@@ -60,12 +68,71 @@ class ContainmentTest : FunSpec({
         }
     }
 
+    context("isolated") {
+        test(RETURNS_THE_RESULT) {
+            isolated { ANSWER }.getOrNull() shouldBe ANSWER
+        }
+
+        test(CONTAINS_AS_THROWN) {
+            val failure = IllegalStateException(BROKEN)
+
+            isolated { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
+        }
+
+        test("contains an error that is no failure of the platform") {
+            val failure = NotImplementedError("later")
+
+            isolated { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
+        }
+
+        test("contains a cancellation as the cause of an IllegalStateException") {
+            val cancellation = CancellationException("stop")
+
+            val failure = isolated { brokenCall(cancellation) }.exceptionOrNull()
+
+            val wrapped = failure.shouldBeInstanceOf<IllegalStateException>()
+            wrapped.cause shouldBeSameInstanceAs cancellation
+            wrapped.message shouldBe FOREIGN_MESSAGE
+        }
+
+        test("contains the cancellation of a cancelled channel") {
+            val channel = Channel<Int>()
+            channel.cancel()
+
+            val failure = isolated { channel.tryReceive().getOrThrow() }.exceptionOrNull()
+
+            val wrapped = failure.shouldBeInstanceOf<IllegalStateException>()
+            wrapped.cause.shouldBeInstanceOf<CancellationException>()
+        }
+
+        test("contains a cancellation while its own coroutine is being cancelled") {
+            val cancellation = CancellationException("late")
+            var outcome: Result<Int>? = null
+
+            coroutineScope {
+                launch {
+                    currentCoroutineContext().cancel()
+                    outcome = isolated { brokenCall(cancellation) }
+                }
+            }
+
+            val wrapped = outcome?.exceptionOrNull().shouldBeInstanceOf<IllegalStateException>()
+            wrapped.cause shouldBeSameInstanceAs cancellation
+        }
+
+        test("never makes a later getOrThrow throw a cancellation") {
+            val result = isolated { brokenCall(CancellationException("stop")) }
+
+            shouldThrow<IllegalStateException> { result.getOrThrow() }
+        }
+    }
+
     context("attempted") {
-        test("returns the result of the block") {
+        test(RETURNS_THE_RESULT) {
             attempted { ANSWER }.getOrNull() shouldBe ANSWER
         }
 
-        test("contains an exception as it was thrown") {
+        test(CONTAINS_AS_THROWN) {
             val failure = IllegalArgumentException("refused")
 
             attempted { brokenCall(failure) }.exceptionOrNull() shouldBeSameInstanceAs failure
@@ -97,7 +164,7 @@ class ContainmentTest : FunSpec({
 
     context("rethrowIfFatal") {
         test("returns for an ordinary exception") {
-            IllegalStateException("broken").rethrowIfFatal()
+            IllegalStateException(BROKEN).rethrowIfFatal()
         }
 
         test("throws a cancellation again") {

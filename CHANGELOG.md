@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`isolated` contains foreign code that cannot suspend, cancellations included.** It runs a block that the
+  compiler keeps from suspending and returns a `Result` like `contained`, but a `CancellationException` the block
+  throws becomes a failed result with an `IllegalStateException` that has a constant message and the cancellation as
+  its cause. Code that does not suspend takes no part in the cancellation of a coroutine, so such a cancellation is
+  always foreign, such as one from `Future.get()` on a cancelled future, `ChannelResult.getOrThrow()` or `runBlocking`
+  around an expired `withTimeout`; thrown on, as `contained` does, it ends a calling coroutine silently. Observers,
+  loggers, codecs, interceptors, converters and sources of entropy run through `isolated`, code that suspends through
+  `attempted`. `contained` and `rethrowIfFatal` are unchanged, and their KDoc points to both.
+
 ## 2.5.2 - 2026-12-01
 
 ### Fixed
