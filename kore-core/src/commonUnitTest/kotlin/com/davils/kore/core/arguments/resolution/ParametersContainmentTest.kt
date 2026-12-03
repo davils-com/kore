@@ -23,6 +23,8 @@ import com.davils.kore.core.arguments.report.ParameterViolation
 import com.davils.kore.core.arguments.report.ParameterViolationCodes
 import com.davils.kore.core.arguments.report.RedactedException
 import com.davils.kore.core.arguments.resolution.fixture.AnsweringSource
+import com.davils.kore.core.arguments.resolution.fixture.Cancelling
+import com.davils.kore.core.arguments.resolution.fixture.CancellingNameSource
 import com.davils.kore.core.arguments.resolution.fixture.CarelessConverter
 import com.davils.kore.core.arguments.resolution.fixture.CarelessSecret
 import com.davils.kore.core.arguments.resolution.fixture.CountingSource
@@ -43,6 +45,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val PLACEHOLDER: String = "placeholder-secret-value"
 private const val REFUSED: String = "connection refused"
@@ -78,6 +81,29 @@ class ParametersContainmentTest : FunSpec({
             }
 
             failure.message shouldNotContain PLACEHOLDER
+        }
+    }
+
+    context("a converter or a rule that throws a cancellation") {
+        test("is reported as a conversion failure with the cancellation as the cause of its cause") {
+            val failure = shouldThrow<ParameterException> {
+                Cancelling().load(listOf("--port=80"), NO_ENVIRONMENT)
+            }
+
+            val violation = failure.violations.single()
+            violation.shouldBeInstanceOf<ParameterViolation.ConversionFailure>()
+            val cause = violation.cause.shouldBeInstanceOf<IllegalStateException>()
+            cause.cause.shouldBeInstanceOf<CancellationException>()
+        }
+
+        test("is reported as a failed rule instead of ending the load") {
+            val failure = shouldThrow<ParameterException> {
+                Cancelling().load(listOf("--name=web"), NO_ENVIRONMENT)
+            }
+
+            failure.violations.map { it.code } shouldContainExactly listOf(
+                ParameterViolationCodes.VALIDATION_FAILED,
+            )
         }
     }
 
@@ -121,6 +147,20 @@ class ParametersContainmentTest : FunSpec({
             val secret = unavailable.first { violation -> violation.parameter.isSensitive }
             secret.cause.shouldBeInstanceOf<RedactedException>().originalType shouldEndWith
                 "IllegalStateException"
+        }
+    }
+
+    context("a value source whose name throws a cancellation") {
+        test("is reported as unavailable with the cancellation as the cause of its cause") {
+            val failure = shouldThrow<ParameterException> {
+                FromSources().load(emptyList(), listOf(CancellingNameSource()), NO_ENVIRONMENT)
+            }
+
+            val unavailable = failure.violations.filterIsInstance<ParameterViolation.SourceUnavailable>()
+            val region = unavailable.single { violation -> !violation.parameter.isSensitive }
+            region.sourceName shouldBe "source 1"
+            val cause = region.cause.shouldBeInstanceOf<IllegalStateException>()
+            cause.cause.shouldBeInstanceOf<CancellationException>()
         }
     }
 

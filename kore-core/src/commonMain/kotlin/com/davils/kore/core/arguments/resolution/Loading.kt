@@ -28,7 +28,7 @@ import com.davils.kore.core.arguments.report.ParameterViolation
 import com.davils.kore.core.arguments.report.ValueOrigin
 import com.davils.kore.core.arguments.report.renderUsage
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.immutableList
 import com.davils.kore.core.validation.violation.Severity
 
@@ -118,7 +118,7 @@ private suspend fun readSources(
     val failures = mutableListOf<ParameterViolation>()
     for ((index, source) in sources.withIndex()) {
         val pending = specs.filterNot { spec -> spec in lexed.occurrences || spec in values }
-        val origin = contained { ValueOrigin.External(source.name) }
+        val origin = isolated { ValueOrigin.External(source.name) }
         origin.exceptionOrNull()?.let { cause ->
             pending.mapTo(failures) { spec ->
                 ParameterViolation.SourceUnavailable(spec.info, unnamedSource(index), cause)

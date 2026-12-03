@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loggers, codecs, interceptors, converters and sources of entropy run through `isolated`, code that suspends through
   `attempted`. `contained` and `rethrowIfFatal` are unchanged, and their KDoc points to both.
 
+### Fixed
+
+- **A cancellation from a converter, a validation rule or the name of a value source no longer escapes a load.** It
+  is reported as a conversion failure, a failed rule or an unavailable source, with an `IllegalStateException` whose
+  cause is the cancellation, as a foreign cancellation from `ValueSource.read` already was. Thrown on, it ended the
+  loading coroutine silently, as if it had been cancelled. Only an `InterruptedException`, a `VirtualMachineError`
+  and a cancellation that `ValueSource.read` throws once the loading coroutine is cancelled escape a load.
+
 ## 2.5.2 - 2026-12-01
 
 ### Fixed

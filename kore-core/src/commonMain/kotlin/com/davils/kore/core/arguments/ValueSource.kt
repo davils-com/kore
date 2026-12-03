@@ -25,9 +25,10 @@ package com.davils.kore.core.arguments
  * checked against the limits of the schema, converted and validated like a command line argument, and whatever it
  * throws, from [read] or from [name], is reported as a
  * [com.davils.kore.core.arguments.report.ParameterViolation.SourceUnavailable] that refuses the load, unless it is
- * an `InterruptedException`, a [kotlin.coroutines.cancellation.CancellationException] or a `VirtualMachineError`. A
- * cancellation that [read] throws while the loading coroutine is still active does not come from that coroutine and
- * is reported as unavailable as well, with an [IllegalStateException] as the cause. For a sensitive parameter that
+ * an `InterruptedException`, a `VirtualMachineError` or a [kotlin.coroutines.cancellation.CancellationException]
+ * that [read] throws once the loading coroutine is cancelled. Any other cancellation does not come from that
+ * coroutine, whether [name] throws it or [read] throws it while the loading coroutine is still active, and is
+ * reported as unavailable as well, with an [IllegalStateException] as the cause. For a sensitive parameter that
  * violation keeps only the class name of the exception, so a source must not rely on its own exception reaching a
  * log. A source that is shared between schemas loaded at the same time must be safe to call from several coroutines
  * at once.
