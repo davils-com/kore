@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`Criticality` names how important work is when there is not enough capacity for all of it.** The enum in
+  `com.davils.kore.core.concurrency` has four levels that compare by importance,
+  `CriticalPlus > Critical > SheddablePlus > Sheddable`, each with a stable `token` (`critical-plus`, `critical`,
+  `sheddable-plus`, `sheddable`) that a protocol carries and that is safe to show as it is. It is the shared vocabulary
+  of admission and load shedding for the Davils libraries, so that a limiter, an API description and a service agree
+  on one type instead of a copy each.
+- **`Criticality.parseOrNull` reads a token from untrusted text and never throws.** It accepts only the exact
+  lowercase token: another case, whitespace, invisible characters, Unicode look-alikes and the names of the constants
+  are refused with `null`, and a text longer than the new `Limits.MAX_CRITICALITY_TEXT_LENGTH` of 16 code units is
+  refused before a character of it is compared.
+- **`Criticality.atMost` bounds a level by a ceiling.** A caller can lower the criticality of its work, but a level it
+  asks for above the ceiling it is entitled to becomes that ceiling.
+
 ## 3.0.0 - 2026-12-03
 
 ### Removed

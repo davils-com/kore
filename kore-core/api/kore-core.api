@@ -22,6 +22,7 @@ public final class com/davils/kore/core/Limits {
 	public static final field MAX_ATTRIBUTES I
 	public static final field MAX_ATTRIBUTE_NAME_LENGTH I
 	public static final field MAX_ATTRIBUTE_VALUE_LENGTH I
+	public static final field MAX_CRITICALITY_TEXT_LENGTH I
 	public static final field MAX_DATA_SIZE_TEXT_LENGTH I
 	public static final field MAX_DECIMAL_TEXT_LENGTH I
 	public static final field MAX_DECODED_TEXT_BYTES I
@@ -645,6 +646,23 @@ public final class com/davils/kore/core/concurrency/AdmissionGate {
 public final class com/davils/kore/core/concurrency/BlockingKt {
 	public static final fun blocking (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun blocking$default (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kore/core/concurrency/Criticality : java/lang/Enum {
+	public static final field Companion Lcom/davils/kore/core/concurrency/Criticality$Companion;
+	public static final field Critical Lcom/davils/kore/core/concurrency/Criticality;
+	public static final field CriticalPlus Lcom/davils/kore/core/concurrency/Criticality;
+	public static final field Sheddable Lcom/davils/kore/core/concurrency/Criticality;
+	public static final field SheddablePlus Lcom/davils/kore/core/concurrency/Criticality;
+	public final fun atMost (Lcom/davils/kore/core/concurrency/Criticality;)Lcom/davils/kore/core/concurrency/Criticality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getToken ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kore/core/concurrency/Criticality;
+	public static fun values ()[Lcom/davils/kore/core/concurrency/Criticality;
+}
+
+public final class com/davils/kore/core/concurrency/Criticality$Companion {
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kore/core/concurrency/Criticality;
 }
 
 public final class com/davils/kore/core/concurrency/GateState : java/lang/Enum {

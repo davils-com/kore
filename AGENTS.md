@@ -9,7 +9,7 @@ It is published under the Apache License 2.0 and is built to the standard it is 
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `kore-core` | `com.davils:kore-core` | Versions and ranges, UUIDs, URI references, validation and its common rules, text positions, snippets, diagnostics, line breaks and decoding, rules for names, close matches, the containment of foreign code, `Outcome`, collections, data sizes, admission and single flight, deadlines, guards and the arithmetic of backoffs, secure entropy, the masked process environment, command line and environment parameters, principals, the `Davils*` annotations and the architecture contracts |
+| `kore-core` | `com.davils:kore-core` | Versions and ranges, UUIDs, URI references, validation and its common rules, text positions, snippets, diagnostics, line breaks and decoding, rules for names, close matches, the containment of foreign code, `Outcome`, collections, data sizes, admission, criticality and single flight, deadlines, guards and the arithmetic of backoffs, secure entropy, the masked process environment, command line and environment parameters, principals, the `Davils*` annotations and the architecture contracts |
 | `kore-testing` | `com.davils:kore-testing` | Test support for code built on Kore: deterministic UUIDs, marked text, hostile text and clocks; never on a production class path |
 | `kore-serialization` | `com.davils:kore-serialization` | Serializers of kotlinx-serialization for the values of Kore and `TextSerializer` for identifiers |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kore.kotlin-library` for the modules and `kore.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
@@ -90,7 +90,7 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   swallows cancellations.
   The grammar of a name is checked by a `NameRule` or a hand-written scanner, never by a `Regex`, whose engine differs
   between the JVM and Wasm and may backtrack. A result with a typed failure is an `Outcome`, waiting for admitted work goes through an
-  `AdmissionGate`, and a duplicate check uses `duplicates`. A copy of one of them is refactored onto it.
+  `AdmissionGate`, the importance of work under load is a `Criticality`, and a duplicate check uses `duplicates`. A copy of one of them is refactored onto it.
 - **Nothing global.** No mutable singletons, no static configuration, no threads or timers of the library's own. The
   one sanctioned exception is the process-wide monotonic state of `UuidV7Generator`, documented in its KDoc.
   Detekt does not enforce this rule; reviews do.

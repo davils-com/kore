@@ -53,6 +53,26 @@ final enum class com.davils.kore.core.arguments/UnknownArgumentPolicy : kotlin/E
     final fun values(): kotlin/Array<com.davils.kore.core.arguments/UnknownArgumentPolicy> // com.davils.kore.core.arguments/UnknownArgumentPolicy.values|values#static(){}[0]
 }
 
+final enum class com.davils.kore.core.concurrency/Criticality : kotlin/Enum<com.davils.kore.core.concurrency/Criticality> { // com.davils.kore.core.concurrency/Criticality|null[0]
+    enum entry Critical // com.davils.kore.core.concurrency/Criticality.Critical|null[0]
+    enum entry CriticalPlus // com.davils.kore.core.concurrency/Criticality.CriticalPlus|null[0]
+    enum entry Sheddable // com.davils.kore.core.concurrency/Criticality.Sheddable|null[0]
+    enum entry SheddablePlus // com.davils.kore.core.concurrency/Criticality.SheddablePlus|null[0]
+
+    final val entries // com.davils.kore.core.concurrency/Criticality.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kore.core.concurrency/Criticality> // com.davils.kore.core.concurrency/Criticality.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val token // com.davils.kore.core.concurrency/Criticality.token|{}token[0]
+        final fun <get-token>(): kotlin/String // com.davils.kore.core.concurrency/Criticality.token.<get-token>|<get-token>(){}[0]
+
+    final fun atMost(com.davils.kore.core.concurrency/Criticality): com.davils.kore.core.concurrency/Criticality // com.davils.kore.core.concurrency/Criticality.atMost|atMost(com.davils.kore.core.concurrency.Criticality){}[0]
+    final fun valueOf(kotlin/String): com.davils.kore.core.concurrency/Criticality // com.davils.kore.core.concurrency/Criticality.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kore.core.concurrency/Criticality> // com.davils.kore.core.concurrency/Criticality.values|values#static(){}[0]
+
+    final object Companion { // com.davils.kore.core.concurrency/Criticality.Companion|null[0]
+        final fun parseOrNull(kotlin/String): com.davils.kore.core.concurrency/Criticality? // com.davils.kore.core.concurrency/Criticality.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
+}
+
 final enum class com.davils.kore.core.concurrency/GateState : kotlin/Enum<com.davils.kore.core.concurrency/GateState> { // com.davils.kore.core.concurrency/GateState|null[0]
     enum entry Closed // com.davils.kore.core.concurrency/GateState.Closed|null[0]
     enum entry Draining // com.davils.kore.core.concurrency/GateState.Draining|null[0]
@@ -1587,6 +1607,8 @@ final object com.davils.kore.core/Limits { // com.davils.kore.core/Limits|null[0
         final fun <get-MAX_ATTRIBUTE_NAME_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_ATTRIBUTE_NAME_LENGTH.<get-MAX_ATTRIBUTE_NAME_LENGTH>|<get-MAX_ATTRIBUTE_NAME_LENGTH>(){}[0]
     final const val MAX_ATTRIBUTE_VALUE_LENGTH // com.davils.kore.core/Limits.MAX_ATTRIBUTE_VALUE_LENGTH|{}MAX_ATTRIBUTE_VALUE_LENGTH[0]
         final fun <get-MAX_ATTRIBUTE_VALUE_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_ATTRIBUTE_VALUE_LENGTH.<get-MAX_ATTRIBUTE_VALUE_LENGTH>|<get-MAX_ATTRIBUTE_VALUE_LENGTH>(){}[0]
+    final const val MAX_CRITICALITY_TEXT_LENGTH // com.davils.kore.core/Limits.MAX_CRITICALITY_TEXT_LENGTH|{}MAX_CRITICALITY_TEXT_LENGTH[0]
+        final fun <get-MAX_CRITICALITY_TEXT_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_CRITICALITY_TEXT_LENGTH.<get-MAX_CRITICALITY_TEXT_LENGTH>|<get-MAX_CRITICALITY_TEXT_LENGTH>(){}[0]
     final const val MAX_DATA_SIZE_TEXT_LENGTH // com.davils.kore.core/Limits.MAX_DATA_SIZE_TEXT_LENGTH|{}MAX_DATA_SIZE_TEXT_LENGTH[0]
         final fun <get-MAX_DATA_SIZE_TEXT_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_DATA_SIZE_TEXT_LENGTH.<get-MAX_DATA_SIZE_TEXT_LENGTH>|<get-MAX_DATA_SIZE_TEXT_LENGTH>(){}[0]
     final const val MAX_DECIMAL_TEXT_LENGTH // com.davils.kore.core/Limits.MAX_DECIMAL_TEXT_LENGTH|{}MAX_DECIMAL_TEXT_LENGTH[0]

@@ -356,4 +356,14 @@ public object Limits {
      * @since 2.4.0
      */
     public const val MAX_ENTROPY_BYTES: Int = 65_536
+
+    /**
+     * The longest text, in UTF-16 code units, that is read as a criticality.
+     *
+     * [com.davils.kore.core.concurrency.Criticality.parseOrNull] refuses a longer text before it compares a single
+     * character of it. The longest token, `sheddable-plus`, has 14 code units.
+     *
+     * @since 3.1.0
+     */
+    public const val MAX_CRITICALITY_TEXT_LENGTH: Int = 16
 }
