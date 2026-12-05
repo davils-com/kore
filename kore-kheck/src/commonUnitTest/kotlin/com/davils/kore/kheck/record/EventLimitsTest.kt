@@ -28,6 +28,7 @@ import com.davils.kore.kheck.fixture.depth
 import com.davils.kore.kheck.fixture.nestedEntries
 import com.davils.kore.kheck.fixture.nestedItems
 import com.davils.kore.kheck.fixture.nestedValues
+import com.davils.kore.kheck.fixture.sharedEntries
 import com.davils.kore.kheck.fixture.sharedItems
 import com.davils.kore.kheck.info
 import io.kotest.core.spec.style.FunSpec
@@ -77,6 +78,13 @@ class EventLimitsTest : FunSpec({
     }
 
     context("an event built with the constructor") {
+        test("bounds groups whose parts are shared by the total of values").config(timeout = QUICKLY) {
+            val event = LogEvent(MESSAGE, fields = mapOf(FIELD to sharedEntries(SHALLOW_SHARING)))
+
+            event.fields.getValue(FIELD).nestedValues() shouldBeLessThanOrEqual Limits.MAX_VALUES
+            event.omitted shouldBeGreaterThan 0
+        }
+
         test("keeps every limit of the builder") {
             val fields = fieldsOf(Limits.MAX_FIELDS + 1)
             val markers = markersOf(Limits.MAX_MARKERS + 1)
@@ -127,7 +135,7 @@ class EventLimitsTest : FunSpec({
 
         test("never becomes negative for a map or a set that reports fewer parts than it holds") {
             val fields = MisreportedMap(fieldsOf(FEW))
-            val markers = MisreportedSet(markersOf(FEW))
+            val markers = MisreportedSet(markersOf(FEW).toList())
             val event = LogEvent(message = MESSAGE, fields = fields, markers = markers)
 
             event.fields.size shouldBe FEW
@@ -137,12 +145,20 @@ class EventLimitsTest : FunSpec({
 
         test("counts what is left out of a map or a set that reports fewer parts than it holds") {
             val fields = MisreportedMap(fieldsOf(Limits.MAX_FIELDS + 1))
-            val markers = MisreportedSet(markersOf(Limits.MAX_MARKERS + 1))
+            val markers = MisreportedSet(markersOf(Limits.MAX_MARKERS + 1).toList())
             val event = LogEvent(message = MESSAGE, fields = fields, markers = markers)
 
             event.fields.size shouldBe Limits.MAX_FIELDS
             event.markers.size shouldBe Limits.MAX_MARKERS
             event.omitted shouldBe 2
+        }
+
+        test("counts a marker that a set yields twice") {
+            val markers = MisreportedSet(listOf(LogMarker.AUDIT, LogMarker.AUDIT))
+            val event = LogEvent(message = MESSAGE, markers = markers)
+
+            event.markers shouldBe setOf(LogMarker.AUDIT)
+            event.omitted shouldBe 1
         }
 
         test("ignores a negative count") {

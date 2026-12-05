@@ -26,7 +26,6 @@ import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldEndWith
@@ -139,7 +138,7 @@ class LogValueTest : FunSpec({
         test("shows a list whose parts are shared in bounded time and length").config(timeout = 10.seconds) {
             val shown = sharedItems(SHARING).toString()
 
-            shown.length shouldBeLessThanOrEqual Limits.MAX_SHOWN_LENGTH + 1
+            shown.length shouldBe Limits.MAX_SHOWN_LENGTH
             shown shouldEndWith "…"
         }
 

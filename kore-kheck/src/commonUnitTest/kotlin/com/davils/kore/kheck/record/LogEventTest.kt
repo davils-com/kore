@@ -19,6 +19,7 @@ package com.davils.kore.kheck.record
 import com.davils.kore.kheck.Limits
 import com.davils.kore.kheck.fixture.LenientCause
 import com.davils.kore.kheck.fixture.hostileText
+import com.davils.kore.kheck.fixture.nestedItems
 import com.davils.kore.kheck.fixture.shouldBeSafeToShow
 import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
@@ -126,8 +127,18 @@ class LogEventTest : FunSpec({
             }
             val shown = LogEvent("m", fields = fields).toString()
 
-            shown.length shouldBe Limits.MAX_SHOWN_LENGTH + 1
+            shown.length shouldBe Limits.MAX_SHOWN_LENGTH
             shown shouldEndWith "…"
+        }
+
+        test("shows a list at the deepest depth it keeps as the list shows itself") {
+            val deepest = nestedItems(Limits.MAX_DEPTH)
+            val event = LogEvent("m", fields = mapOf("a" to deepest))
+            val shownValue = deepest.toString()
+
+            event.omitted shouldBe 0
+            shownValue shouldNotContain "…"
+            event.toString() shouldContain "fields={\"a\"=$shownValue}"
         }
 
         test("never cuts a character in half") {
@@ -138,7 +149,7 @@ class LogEventTest : FunSpec({
                 val shown = LogEvent(offset, fields = fields).toString()
 
                 isSafeToShow(shown) shouldBe true
-                shown.length shouldBeLessThanOrEqual Limits.MAX_SHOWN_LENGTH + 1
+                shown.length shouldBeLessThanOrEqual Limits.MAX_SHOWN_LENGTH
             }
         }
 

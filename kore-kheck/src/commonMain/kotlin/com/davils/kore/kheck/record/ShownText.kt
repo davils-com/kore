@@ -36,9 +36,10 @@ internal class ShownText {
             text.append(part)
             return
         }
-        var end = room
-        if (end > 0 && part[end - 1].isHighSurrogate()) end -= 1
+        if (room == 0) text.setLength(text.length - 1)
+        val end = (room - 1).coerceAtLeast(minimumValue = 0)
         text.append(part, 0, end)
+        if (text.last().isHighSurrogate()) text.setLength(text.length - 1)
         text.append(CUT)
         isFull = true
     }

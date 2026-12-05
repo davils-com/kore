@@ -124,12 +124,14 @@ public class LogEvent internal constructor(
      * @since 3.2.0
      */
     override fun toString(): String {
-        val causeType = cause?.let { throwable -> throwable::class.simpleName ?: ANONYMOUS } ?: NONE
+        var causeType = NONE
+        val throwable = cause
+        if (throwable != null) causeType = throwable::class.simpleName ?: ANONYMOUS
         val shown = ShownText()
         shown.plain("LogEvent(message=")
         shown.quoted(message)
         shown.plain(", fields=")
-        shown.entries(fields, level = 1)
+        shown.entries(fields, level = 0)
         shown.plain(", cause=")
         shown.quoted(causeType)
         shown.plain(", markers=")

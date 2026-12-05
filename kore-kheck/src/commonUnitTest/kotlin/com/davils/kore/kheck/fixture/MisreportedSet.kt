@@ -16,7 +16,7 @@
 
 package com.davils.kore.kheck.fixture
 
-class MisreportedSet<E>(private val source: Set<E>) : AbstractSet<E>() {
+class MisreportedSet<E>(private val source: List<E>) : AbstractSet<E>() {
     override val size: Int get() = 0
 
     override fun iterator(): Iterator<E> = source.iterator()
