@@ -598,6 +598,11 @@ public final class com/davils/kore/core/collection/ImmutablesKt {
 	public static final fun immutableSet (Ljava/util/Collection;)Ljava/util/Set;
 }
 
+public final class com/davils/kore/core/collection/OrderedCopiesKt {
+	public static final fun orderedCopy (Ljava/util/Map;)Ljava/util/Map;
+	public static final fun orderedCopy (Ljava/util/Set;)Ljava/util/Set;
+}
+
 public final class com/davils/kore/core/collection/OrderedIndex {
 	public fun <init> ()V
 	public final fun getSize ()I

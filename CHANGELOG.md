@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`orderedCopy` copies a map or a set into a read-only collection that keeps its order, for Davils libraries.**
+  The two `@DavilsInternal` functions in `com.davils.kore.core.collection` iterate in the order of their source on
+  every target, equal every map or set with the same content and cannot be changed through a cast of the copy, its
+  views, its entries or its iterators. `immutableMap` and `immutableSet` keep no order on the JVM, where
+  `java.util.Map.copyOf` and `java.util.Set.copyOf` iterate in an order that changes from one start of the JVM to the
+  next, so a record or a report built from them would read differently on every run. The implementation comes from
+  kheck-api 2.0.0, where it was `com.davils.kheck.api.internal.orderedCopy`.
+
 ## 3.1.0 - 2026-12-04
 
 ### Added
