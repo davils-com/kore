@@ -19,6 +19,7 @@ package com.davils.kore.kheck.record
 import com.davils.kore.kheck.Limits
 import com.davils.kore.kheck.fixture.hostileText
 import com.davils.kore.kheck.fixture.nestedItems
+import com.davils.kore.kheck.fixture.sharedEntries
 import com.davils.kore.kheck.fixture.sharedItems
 import com.davils.kore.kheck.fixture.shouldBeSafeToShow
 import com.davils.kore.testing.HostileFragments
@@ -34,6 +35,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val HALF: Double = 0.5
+private const val COLLIDING_FIRST: String = "Aa"
+private const val COLLIDING_SECOND: String = "BB"
+private const val FIELD: String = "f"
 private const val SHARING: Int = 15
 private const val VERY_DEEP: Int = 50_000
 private val INSTANT: Instant = Instant.parse("2026-01-01T00:00:00Z")
@@ -67,6 +71,40 @@ class LogValueTest : FunSpec({
             LogValue.Elapsed(1.seconds) shouldNotBe LogValue.Elapsed(2.seconds)
             LogValue.Items(emptyList()) shouldNotBe LogValue.Items(listOf(LogValue.Null))
             LogValue.Entries(emptyMap()) shouldNotBe LogValue.Entries(mapOf("a" to LogValue.Null))
+        }
+    }
+
+    context("a list or group whose parts are shared") {
+        test("is equal to itself and to an equal copy, and unequal to another type or other values") {
+            val colliding = LogValue.Text(COLLIDING_FIRST)
+            val other = LogValue.Text(COLLIDING_SECOND)
+            val list = LogValue.Items(listOf(colliding))
+            val group = LogValue.Entries(mapOf(FIELD to colliding))
+            val otherList = LogValue.Items(listOf(other))
+            val otherGroup = LogValue.Entries(mapOf(FIELD to other))
+
+            list.hashCode() shouldBe otherList.hashCode()
+            group.hashCode() shouldBe otherGroup.hashCode()
+            list shouldBe list
+            group shouldBe group
+            list shouldBe LogValue.Items(listOf(colliding))
+            group shouldBe LogValue.Entries(mapOf(FIELD to colliding))
+            list shouldNotBe otherList
+            group shouldNotBe otherGroup
+            list.equals(group) shouldBe false
+            group.equals(list) shouldBe false
+            list shouldNotBe LogValue.Items(emptyList())
+            group shouldNotBe LogValue.Entries(emptyMap())
+        }
+
+        mapOf("list" to ::sharedItems, "group" to ::sharedEntries).forEach { (kind, shared) ->
+            test("as a $kind is hashed quickly, alike for a copy built the same way").config(timeout = 10.seconds) {
+                shared(SHARING, LogValue.Null).hashCode() shouldBe shared(SHARING, LogValue.Null).hashCode()
+            }
+
+            test("as a $kind is told apart quickly from a copy that differs deep inside").config(timeout = 10.seconds) {
+                shared(SHARING, LogValue.Null) shouldNotBe shared(SHARING, LogValue.Bool(true))
+            }
         }
     }
 

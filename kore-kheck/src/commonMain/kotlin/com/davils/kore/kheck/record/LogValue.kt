@@ -270,22 +270,40 @@ public sealed interface LogValue {
          */
         public val values: List<LogValue> = values.immutableList()
 
+        private var hash: Int? = null
+
         /**
          * Returns whether [other] is an [Items] with equal values in the same order.
+         *
+         * The same instance is equal at once, and two lists whose hash codes differ are unequal without a look at
+         * their values.
          *
          * @param other the value to compare with.
          * @return `true` if both hold equal values.
          * @since 3.2.0
          */
-        override fun equals(other: Any?): Boolean = other is Items && other.values == values
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (other !is Items) return false
+            if (hashCode() != other.hashCode()) return false
+            return other.values == values
+        }
 
         /**
-         * Returns the hash code of the values.
+         * Returns the hash code of the values, computed once and kept, so a list whose parts are shared is hashed in
+         * time that grows with its distinct lists and groups, not with the values it stands for. Safe to call from any
+         * thread: a race computes the same hash code twice.
          *
          * @return the hash code.
          * @since 3.2.0
          */
-        override fun hashCode(): Int = values.hashCode()
+        override fun hashCode(): Int {
+            val known = hash
+            if (known != null) return known
+            val computed = values.hashCode()
+            hash = computed
+            return computed
+        }
 
         /**
          * Shows the values, each as its own `toString` shows it, at most
@@ -318,22 +336,40 @@ public sealed interface LogValue {
          */
         public val values: Map<String, LogValue> = values.orderedCopy()
 
+        private var hash: Int? = null
+
         /**
          * Returns whether [other] is an [Entries] with equal named values.
+         *
+         * The same instance is equal at once, and two groups whose hash codes differ are unequal without a look at
+         * their values.
          *
          * @param other the value to compare with.
          * @return `true` if both hold equal named values.
          * @since 3.2.0
          */
-        override fun equals(other: Any?): Boolean = other is Entries && other.values == values
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (other !is Entries) return false
+            if (hashCode() != other.hashCode()) return false
+            return other.values == values
+        }
 
         /**
-         * Returns the hash code of the named values.
+         * Returns the hash code of the named values, computed once and kept, so a group whose parts are shared is
+         * hashed in time that grows with its distinct lists and groups, not with the values it stands for. Safe to
+         * call from any thread: a race computes the same hash code twice.
          *
          * @return the hash code.
          * @since 3.2.0
          */
-        override fun hashCode(): Int = values.hashCode()
+        override fun hashCode(): Int {
+            val known = hash
+            if (known != null) return known
+            val computed = values.hashCode()
+            hash = computed
+            return computed
+        }
 
         /**
          * Shows the named values with their names escaped and quoted, so a name cannot pose as a value or another

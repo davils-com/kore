@@ -32,9 +32,18 @@ fun LogValue.depth(): Int = when (this) {
     is LogValue.Timestamp, is LogValue.Elapsed, LogValue.Secret, LogValue.Null -> 0
 }
 
-fun sharedItems(levels: Int): LogValue {
-    var value: LogValue = LogValue.Null
+fun sharedItems(levels: Int, leaf: LogValue = LogValue.Null): LogValue {
+    var value = leaf
     repeat(levels) { value = LogValue.Items(List(SHARED_WIDTH) { value }) }
+    return value
+}
+
+fun sharedEntries(levels: Int, leaf: LogValue = LogValue.Null): LogValue {
+    var value = leaf
+    repeat(levels) {
+        val shared = value
+        value = LogValue.Entries(List(SHARED_WIDTH) { index -> "e$index" to shared }.toMap())
+    }
     return value
 }
 
