@@ -83,6 +83,11 @@ The following are **not** vulnerabilities in Kore:
   `LoggerName.of` and `LoggerName.bounded` shorten rather than refuse, so two names that share their first
   `MAX_NAME_LENGTH` code units become one name and their records merge into one logger, with one level; a name an
   attacker chooses that long can pose as another logger whose name is as long.
+- `LogValue.Items` and `LogValue.Entries` keep their hash code, but `equals` of two values built apart from each
+  other whose parts are shared, the same list or group held many times over, can take time exponential in their
+  depth, because equal parts are compared again wherever they occur. A built `LogEvent` is not affected: its values
+  are bounded by `Limits.MAX_VALUES`, so comparing events stays bounded. Code should not compare standalone values
+  without bounds, such as values built from input outside an event.
 - On Wasm the hash tables of Kotlin probe linearly, so keys that share one hash code, such as the strings `Aa` and
   `BB` and their concatenations, make a `HashMap`, a `HashSet` and every copy that hashes its keys, such as
   `orderedCopy`, slow down with the square of their number: 16,384 such keys took about 1.3 seconds where the JVM,

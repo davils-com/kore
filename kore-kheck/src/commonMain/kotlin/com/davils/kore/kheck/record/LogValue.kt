@@ -258,6 +258,11 @@ public sealed interface LogValue {
      * one pass over [values] and never hashes or visits a nested value. The [Limits][com.davils.kore.kheck.Limits]
      * apply when an event is built from it, which keeps a bounded copy.
      *
+     * The hash code is computed once and kept, but [equals] of two lists built apart from each other whose parts are
+     * shared, the same list held many times over, can take time exponential in their depth, because equal parts are
+     * compared again wherever they occur. A built [LogEvent] is not affected: its values are bounded by
+     * [Limits.MAX_VALUES][com.davils.kore.kheck.Limits.MAX_VALUES]. Do not compare standalone values without bounds.
+     *
      * @param values the values, copied.
      * @since 3.2.0
      */
@@ -323,6 +328,11 @@ public sealed interface LogValue {
      * The group is a plain container like [Items]: it makes a shallow copy of [values], hashing each name once and
      * never a value, and applies no limit; the [Limits][com.davils.kore.kheck.Limits] apply when an event is built
      * from it.
+     *
+     * The hash code is computed once and kept, but [equals] of two groups built apart from each other whose parts are
+     * shared, the same value held many times over, can take time exponential in their depth, because equal parts are
+     * compared again wherever they occur. A built [LogEvent] is not affected: its values are bounded by
+     * [Limits.MAX_VALUES][com.davils.kore.kheck.Limits.MAX_VALUES]. Do not compare standalone values without bounds.
      *
      * @param values the named values, copied in their order.
      * @since 3.2.0
