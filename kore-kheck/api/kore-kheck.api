@@ -5,6 +5,7 @@ public final class com/davils/kore/kheck/Limits {
 	public static final field MAX_ITEMS I
 	public static final field MAX_MARKERS I
 	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_SHOWN_LENGTH I
 	public static final field MAX_VALUES I
 }
 

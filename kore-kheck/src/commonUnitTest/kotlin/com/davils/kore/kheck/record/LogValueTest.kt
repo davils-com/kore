@@ -16,19 +16,26 @@
 
 package com.davils.kore.kheck.record
 
+import com.davils.kore.kheck.Limits
 import com.davils.kore.kheck.fixture.hostileText
+import com.davils.kore.kheck.fixture.nestedItems
+import com.davils.kore.kheck.fixture.sharedItems
 import com.davils.kore.kheck.fixture.shouldBeSafeToShow
 import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.property.checkAll
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val HALF: Double = 0.5
+private const val SHARING: Int = 15
+private const val VERY_DEEP: Int = 50_000
 private val INSTANT: Instant = Instant.parse("2026-01-01T00:00:00Z")
 
 class LogValueTest : FunSpec({
@@ -72,7 +79,7 @@ class LogValueTest : FunSpec({
             LogValue.Timestamp(INSTANT).toString() shouldBe "2026-01-01T00:00:00Z"
             LogValue.Elapsed(1.seconds).toString() shouldBe "1s"
             LogValue.Items(listOf(LogValue.Null)).toString() shouldBe "[null]"
-            LogValue.Entries(mapOf("a" to LogValue.Secret)).toString() shouldBe "{a=****}"
+            LogValue.Entries(mapOf("a" to LogValue.Secret)).toString() shouldBe "{\"a\"=****}"
         }
 
         test("escapes hostile text and hostile names") {
@@ -91,9 +98,22 @@ class LogValueTest : FunSpec({
             }
         }
 
+        test("shows a list whose parts are shared in bounded time and length").config(timeout = 10.seconds) {
+            val shown = sharedItems(SHARING).toString()
+
+            shown.length shouldBeLessThanOrEqual Limits.MAX_SHOWN_LENGTH + 1
+            shown shouldEndWith "…"
+        }
+
+        test("shows a list nested far deeper than the limit without exhausting the stack") {
+            val shown = nestedItems(VERY_DEEP).toString()
+
+            shown shouldBe "[".repeat(Limits.MAX_DEPTH) + "…" + "]".repeat(Limits.MAX_DEPTH)
+        }
+
         test("never shows a secret") {
             LogValue.Secret.toString() shouldBe "****"
-            LogValue.Entries(mapOf("password" to LogValue.Secret)).toString() shouldBe "{password=****}"
+            LogValue.Entries(mapOf("password" to LogValue.Secret)).toString() shouldBe "{\"password\"=****}"
         }
     }
 

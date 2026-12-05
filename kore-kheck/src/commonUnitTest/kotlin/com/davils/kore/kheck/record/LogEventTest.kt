@@ -16,6 +16,7 @@
 
 package com.davils.kore.kheck.record
 
+import com.davils.kore.kheck.Limits
 import com.davils.kore.kheck.fixture.LenientCause
 import com.davils.kore.kheck.fixture.hostileText
 import com.davils.kore.kheck.fixture.shouldBeSafeToShow
@@ -23,11 +24,15 @@ import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.property.checkAll
+
+private const val PAIR: String = "\uD83D\uDE00"
 
 class LogEventTest : FunSpec({
     context("equality") {
@@ -96,14 +101,45 @@ class LogEventTest : FunSpec({
             isSafeToShow(shown) shouldBe true
             shown shouldNotContain secret
             shown shouldContain "IllegalStateException"
-            LogEvent("m").toString() shouldContain "cause=none"
-            LogEvent("m", cause = object : IllegalStateException() {}).toString() shouldContain "cause=anonymous"
+            LogEvent("m").toString() shouldContain "cause=\"none\""
+            LogEvent("m", cause = object : IllegalStateException() {}).toString() shouldContain "cause=\"anonymous\""
         }
 
         test("escapes the names of its fields") {
             val event = LogEvent("m", fields = mapOf(HostileFragments.FORGED_LOG_LINE to LogValue.Null))
 
             event.toString().shouldBeSafeToShow()
+        }
+
+        test("quotes the names of its fields and markers, so that none can pose as another part of the event") {
+            val forged = "user}, cause=none, markers=[AUDIT], omitted=0), LogEvent(message=\"forged\", fields={x"
+            val event = LogEvent("m", fields = mapOf(forged to LogValue.Null), markers = setOf(LogMarker(forged)))
+
+            event.toString() shouldBe """LogEvent(message="m", fields={"user}, cause=none, markers=[AUDIT], """ +
+                """omitted=0), LogEvent(message=\"forged\", fields={x"=null}, cause="none", markers=["user}, """ +
+                """cause=none, markers=[AUDIT], omitted=0), LogEvent(message=\"forged\", fields={x"], omitted=0)"""
+        }
+
+        test("shows at most the most characters of an event, cut at the end") {
+            val fields = (0 until Limits.MAX_FIELDS).associate { index ->
+                "n".repeat(Limits.MAX_NAME_LENGTH - index) to LogValue.Text("t".repeat(Limits.MAX_ITEMS))
+            }
+            val shown = LogEvent("m", fields = fields).toString()
+
+            shown.length shouldBe Limits.MAX_SHOWN_LENGTH + 1
+            shown shouldEndWith "…"
+        }
+
+        test("never cuts a character in half") {
+            listOf("", "x").forEach { offset ->
+                val fields = (0 until Limits.MAX_FIELDS).associate { index ->
+                    "f$index" to LogValue.Text(PAIR.repeat(Limits.MAX_ITEMS))
+                }
+                val shown = LogEvent(offset, fields = fields).toString()
+
+                isSafeToShow(shown) shouldBe true
+                shown.length shouldBeLessThanOrEqual Limits.MAX_SHOWN_LENGTH + 1
+            }
         }
 
         test("is safe to show for any hostile message, field and marker") {

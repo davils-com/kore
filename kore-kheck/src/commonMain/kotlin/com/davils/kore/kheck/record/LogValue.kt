@@ -288,12 +288,15 @@ public sealed interface LogValue {
         override fun hashCode(): Int = values.hashCode()
 
         /**
-         * Shows the values, each as its own `toString` shows it.
+         * Shows the values, each as its own `toString` shows it, at most
+         * [Limits.MAX_SHOWN_LENGTH][com.davils.kore.kheck.Limits.MAX_SHOWN_LENGTH] characters in total; a list or group
+         * nested deeper than [Limits.MAX_DEPTH][com.davils.kore.kheck.Limits.MAX_DEPTH] is shown as `…`, and so is the
+         * end of a text that would be longer.
          *
          * @return the values in brackets.
          * @since 3.2.0
          */
-        override fun toString(): String = values.toString()
+        override fun toString(): String = ShownText.of(value = this)
     }
 
     /**
@@ -333,12 +336,15 @@ public sealed interface LogValue {
         override fun hashCode(): Int = values.hashCode()
 
         /**
-         * Shows the named values with their names escaped.
+         * Shows the named values with their names escaped and quoted, so a name cannot pose as a value or another
+         * name, at most [Limits.MAX_SHOWN_LENGTH][com.davils.kore.kheck.Limits.MAX_SHOWN_LENGTH] characters in total; a
+         * list or group nested deeper than [Limits.MAX_DEPTH][com.davils.kore.kheck.Limits.MAX_DEPTH] is shown as `…`,
+         * and so is the end of a text that would be longer.
          *
          * @return the named values in braces.
          * @since 3.2.0
          */
-        override fun toString(): String = shownEntries(values)
+        override fun toString(): String = ShownText.of(value = this)
     }
 
     /**

@@ -17,7 +17,6 @@
 package com.davils.kore.kheck.record
 
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.text.SafeText
 import com.davils.kore.kheck.Limits
 
 /**
@@ -116,16 +115,27 @@ public class LogEvent internal constructor(
     }
 
     /**
-     * Shows the event with its message and the names of its fields escaped; the cause is shown by its type only,
-     * because its message is foreign text.
+     * Shows the event with its message, the names of its fields and its markers escaped and quoted, so that none of
+     * them can pose as another part of the event; the cause is shown by its type only, quoted as well, because its
+     * message is foreign text. The text is at most [Limits.MAX_SHOWN_LENGTH] characters long and ends with `…` where
+     * it was cut.
      *
      * @return the event as text.
      * @since 3.2.0
      */
     override fun toString(): String {
         val causeType = cause?.let { throwable -> throwable::class.simpleName ?: ANONYMOUS } ?: NONE
-        return "LogEvent(message=${SafeText.quoted(message)}, fields=${shownEntries(fields)}, " +
-            "cause=${SafeText.text(causeType)}, markers=$markers, omitted=$omitted)"
+        val shown = ShownText()
+        shown.plain("LogEvent(message=")
+        shown.quoted(message)
+        shown.plain(", fields=")
+        shown.entries(fields, level = 1)
+        shown.plain(", cause=")
+        shown.quoted(causeType)
+        shown.plain(", markers=")
+        shown.markers(markers)
+        shown.plain(", omitted=$omitted)")
+        return shown.toString()
     }
 
     private companion object {

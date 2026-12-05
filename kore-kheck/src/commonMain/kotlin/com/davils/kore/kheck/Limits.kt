@@ -73,6 +73,16 @@ public object Limits {
     public const val MAX_VALUES: Int = 8_192
 
     /**
+     * The most characters the `toString` of a [com.davils.kore.kheck.record.LogEvent] or a
+     * [com.davils.kore.kheck.record.LogValue] shows; the text ends with `…` where it was cut, and showing stops there,
+     * so its cost is bounded however large the event or value is. Each text, name and message in it is escaped and
+     * shortened on its own as well.
+     *
+     * @since 3.2.0
+     */
+    public const val MAX_SHOWN_LENGTH: Int = 8_192
+
+    /**
      * The most markers one record carries; a marker beyond it is left out and counted.
      *
      * @since 3.2.0
