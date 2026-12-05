@@ -16,6 +16,7 @@
 
 package com.davils.kore.kheck.record
 
+import com.davils.kore.kheck.fixture.LenientCause
 import com.davils.kore.kheck.fixture.hostileText
 import com.davils.kore.kheck.fixture.shouldBeSafeToShow
 import com.davils.kore.testing.HostileFragments
@@ -69,6 +70,17 @@ class LogEventTest : FunSpec({
             LogEvent("m") shouldNotBe LogEvent("m", fields = mapOf("a" to LogValue.Null))
             LogEvent("m") shouldNotBe LogEvent("m", cause = cause)
             LogEvent("m").hashCode() shouldBe LogEvent("m").hashCode()
+        }
+
+        test("compares the cause by identity and leaves it out of the hash code") {
+            val first = LenientCause()
+            val second = LenientCause()
+            val isLenient = first == second
+
+            isLenient shouldBe true
+            LogEvent("m", cause = first) shouldNotBe LogEvent("m", cause = second)
+            LogEvent("m", cause = first).hashCode() shouldBe LogEvent("m").hashCode()
+            first.wasHashed() shouldBe false
         }
 
         test("refuses a negative count of omitted parts") {

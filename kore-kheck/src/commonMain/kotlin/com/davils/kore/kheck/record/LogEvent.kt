@@ -88,7 +88,8 @@ public class LogEvent internal constructor(
     /**
      * Returns whether [other] is an event with the same message, fields, cause, markers and count of omitted parts.
      *
-     * The cause is compared by identity, as throwables are.
+     * The cause is compared by identity, even when its class overrides `equals`, so two events are equal only when
+     * they report the same throwable.
      *
      * @param other the object to compare with.
      * @return `true` if both events are equal.
@@ -97,12 +98,12 @@ public class LogEvent internal constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is LogEvent) return false
-        val isSameContent = message == other.message && fields == other.fields && cause == other.cause
+        val isSameContent = message == other.message && fields == other.fields && cause === other.cause
         return isSameContent && markers == other.markers && omitted == other.omitted
     }
 
     /**
-     * Returns a hash code consistent with [equals].
+     * Returns a hash code consistent with [equals]; it leaves the cause out, whose `hashCode` is foreign code.
      *
      * @return the hash code.
      * @since 3.2.0
@@ -110,7 +111,6 @@ public class LogEvent internal constructor(
     override fun hashCode(): Int {
         var result = message.hashCode()
         result = HASH_FACTOR * result + fields.hashCode()
-        result = HASH_FACTOR * result + cause.hashCode()
         result = HASH_FACTOR * result + markers.hashCode()
         return HASH_FACTOR * result + omitted
     }
