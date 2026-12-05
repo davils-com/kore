@@ -23,9 +23,13 @@ gradle:
 check:
   tasks: [check]
   reproducible:
-    clean-tasks: [":kore-core:clean", ":kore-testing:clean", ":kore-serialization:clean"]
-    tasks: [":kore-core:jvmJar", ":kore-testing:jvmJar", ":kore-serialization:jvmJar"]
-    artifacts: ["kore-core/build/libs/*.jar", "kore-testing/build/libs/*.jar", "kore-serialization/build/libs/*.jar"]
+    clean-tasks: [":kore-core:clean", ":kore-testing:clean", ":kore-serialization:clean", ":kore-kheck:clean"]
+    tasks: [":kore-core:jvmJar", ":kore-testing:jvmJar", ":kore-serialization:jvmJar", ":kore-kheck:jvmJar"]
+    artifacts:
+      - "kore-core/build/libs/*.jar"
+      - "kore-testing/build/libs/*.jar"
+      - "kore-serialization/build/libs/*.jar"
+      - "kore-kheck/build/libs/*.jar"
 
 policy:
   # The path checks of kore-core behave differently on Windows, so develop, main and a tag run there too.
@@ -55,6 +59,7 @@ publish:
     - ":kore-core:publishAllPublicationsToDavilsRepository"
     - ":kore-testing:publishAllPublicationsToDavilsRepository"
     - ":kore-serialization:publishAllPublicationsToDavilsRepository"
+    - ":kore-kheck:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kore's own build makes every build without a release tag a snapshot.
@@ -92,6 +97,15 @@ release:
       - path: com/davils/kore-serialization
         artifact: kore-serialization
         task: ":kore-serialization:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kore-kheck-jvm
+        artifact: kore-kheck-jvm
+        task: ":kore-kheck:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kore-kheck-wasm-js
+        artifact: kore-kheck-wasm-js
+        task: ":kore-kheck:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kore-kheck
+        artifact: kore-kheck
+        task: ":kore-kheck:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kore-core/build/libs/*.jar"
@@ -100,6 +114,8 @@ release:
       - "kore-testing/build/libs/*.klib"
       - "kore-serialization/build/libs/*.jar"
       - "kore-serialization/build/libs/*.klib"
+      - "kore-kheck/build/libs/*.jar"
+      - "kore-kheck/build/libs/*.klib"
   github-release:
     enabled: false
 

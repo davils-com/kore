@@ -12,6 +12,7 @@ It is published under the Apache License 2.0 and is built to the standard it is 
 | `kore-core` | `com.davils:kore-core` | Versions and ranges, UUIDs, URI references, validation and its common rules, text positions, snippets, diagnostics, line breaks and decoding, rules for names, close matches, the containment of foreign code, `Outcome`, collections, data sizes, admission, criticality and single flight, deadlines, guards and the arithmetic of backoffs, secure entropy, the masked process environment, command line and environment parameters, principals, the `Davils*` annotations and the architecture contracts |
 | `kore-testing` | `com.davils:kore-testing` | Test support for code built on Kore: deterministic UUIDs, marked text, hostile text and clocks; never on a production class path |
 | `kore-serialization` | `com.davils:kore-serialization` | Serializers of kotlinx-serialization for the values of Kore and `TextSerializer` for identifiers |
+| `kore-kheck` | `com.davils:kore-kheck` | The logging API of the Davils libraries: `Logger`, its levels and names, and the typed events, fields, markers and values a library logs; kheck implements it |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kore.kotlin-library` for the modules and `kore.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The root package of a module is `com.davils.kore.<module without kore->`, such as `com.davils.kore.core`, and its
@@ -103,10 +104,19 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
 - **Limits before work.** Every entry point checks its input against `Limits` before it does work that grows
   with the input, and refuses what is too large with a violation or an exception. Nothing is truncated silently.
   A new limit goes into `Limits`, never into a private constant.
+  The one exception is a call of a `Logger` in `kore-kheck`, which never throws, because a failure of the logging
+  must not become a failure of the code that logs. Within a call it refuses nothing: a field, an item, a nested value
+  or a marker beyond `com.davils.kore.kheck.Limits` is left out and counted in `LogEvent.omitted`, which every
+  implementation writes with the record, so the loss is never silent. `LoggerName.of` and `LoggerName.bounded` shorten
+  a name to `MAX_NAME_LENGTH` instead of refusing it, for the name of a type and the name a bridge of another
+  logging framework hands over, and document it. What a caller creates outside a call, a `LoggerName` or a
+  `LogMarker`, is refused with an exception as everywhere else. The exception covers these cases and nothing else.
 - **Escape untrusted text exactly once, at the sink.** Whatever shows text that may come from input, such as an
   exception message, a `toString`, a usage text or a report, writes it through the internal `SafeDisplay`, which
   escapes control, format and separator characters, bidirectional overrides and lone surrogates and bounds the
   length. Canonical values with a restricted alphabet, such as versions and UUIDs, are shown as they are.
+  `kore-serialization` and `kore-kheck` cannot see an internal declaration of `kore-core`, so they write through
+  `SafeText` and `SafeText.REDACTED`, which hand the text to `SafeDisplay` unchanged.
 - **Secrets never leak.** A sensitive value never appears in a message, a reason, a cause, a `toString` or a
   report. The only mask is `SafeDisplay.REDACTED`; it reveals neither length nor count.
 - **No raw input in exceptions.** Messages are constant text plus escaped, bounded fields; a thrown exception of a
@@ -171,6 +181,8 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
 - `kore-serialization` depends on `kotlinx-serialization-core` and its tests on `kotlinx-serialization-json` and
   `kore-testing`, declared through the test configurations that Kreate creates late; its serializers are written by
   hand, so no module applies the serialization compiler plugin.
+- `kore-kheck` depends on `kore-core` alone and its tests on `kore-testing`, declared the same way. It holds the API
+  of logging and nothing that writes a record: no engine, sink, format or configuration, which stay in kheck.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains may be added when they are
   needed; every other dependency needs the approval of a maintainer.
 - Only `repo.davils.com` serves `com.davils` and its subgroups, through `exclusiveContent`. Everything else comes
@@ -241,6 +253,8 @@ nothing, as its KDoc says.
   | Knot 2.0.0 | `kore-core` 2.5.2 | `SafeText.text`, `SafeText.quoted`, `SafeText.isSafe`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `DavilsPlatformBinding` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `DavilsPlatformBindingTest` |
   | Katalog 1.0.0 | `kore-core` 2.5.2 | `SafeText.quoted`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`, `DavilsPlatformBinding`, `NativeLibrary`, `NativeLoader`, `NativeResult`, `grownDelay`, `equalJitter`, `WorkBudget` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `OrderedMapTest`, `DavilsPlatformBindingTest`, `NativeLibraryTest`, `NativeResultTest`, `GrowthTest`, `SpreadsTest`, `WorkBudgetTest` |
   | Konfig 1.0.0 | `kore-core` 2.5.2 | `SafeText.text`, `SafeText.quoted`, `SafeText.isSafe`, `SafeText.REDACTED`, `immutableList`, `immutableSet`, `immutableMap`, `guard`, `OrderedMap`, `OrderedSet`, `DavilsPlatformBinding` | `SafeTextTest`, `ImmutablesTest`, `GuardTest`, `OrderedMapTest`, `OrderedSetTest`, `DavilsPlatformBindingTest` |
+  | kheck 3.0.0 | `kore-kheck` 3.2.0 | `LoggerName.bounded`, the constructor of `LogFieldsBuilder`, `LogFieldsBuilder.omitted`, `LogFieldsBuilder.collected` | `LoggerNameTest`, `LogFieldsBuilderTest` |
+  | kheck 3.0.0 | `kore-core` 3.2.0 | `orderedCopy` of a map and of a set | `OrderedCopiesTest` |
 
   Before every release, read the diff of these tests against the last release tag; it shows no changed or removed
   assertion:
@@ -248,7 +262,8 @@ nothing, as its KDoc says.
   ```bash
   git diff "$(git describe --tags --abbrev=0)" -- '*SafeTextTest.kt' '*IntegersTest.kt' '*DecimalsTest.kt' \
     '*OrderedMapTest.kt' '*ImmutablesTest.kt' '*OrderedSetTest.kt' '*OrderedIndexTest.kt' '*WorkBudgetTest.kt' \
-    '*BlockingTest.kt' '*NativeLibraryTest.kt' '*NativeResultTest.kt' '*GuardTest.kt' '*GrowthTest.kt' '*SpreadsTest.kt'
+    '*BlockingTest.kt' '*NativeLibraryTest.kt' '*NativeResultTest.kt' '*GuardTest.kt' '*GrowthTest.kt' '*SpreadsTest.kt' \
+    '*OrderedCopiesTest.kt' '*LoggerNameTest.kt' '*LogFieldsBuilderTest.kt'
   ```
 
 ## Releases

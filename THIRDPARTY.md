@@ -8,8 +8,10 @@ No published artifact of Kore contains third-party code. The tests use the follo
 | The tables of caret, tilde, X-range, primitive and hyphen ranges of node-semver | `kore-core/src/unitTest/kotlin/com/davils/kore/core/version/NpmRangeConformanceTest.kt` | [npm/node-semver](https://github.com/npm/node-semver) | ISC, see below |
 
 `kore-serialization` depends at runtime on `kotlinx-serialization-core` of JetBrains under the Apache License 2.0;
-its published artifact contains none of its code. The build and the tests depend on libraries under their own licenses; `gradle/verification-metadata.xml` records
-each of them, and the Trivy license scan of `./gradlew check` checks them.
+its published artifact contains none of its code. `kore-kheck` depends at runtime on `kore-core` alone; its code
+comes from kheck-api 2.0.0 of Davils under the same license and is not third-party material. The build and the
+tests depend on libraries under their own licenses; `gradle/verification-metadata.xml` records each of them, and
+the Trivy license scan of `./gradlew check` checks them.
 
 ## node-semver
 

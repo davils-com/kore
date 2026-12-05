@@ -8,10 +8,12 @@ Kore is the foundation library of Davils: small, strict building blocks for Kotl
 | `kore-core` | `com.davils:kore-core` | Semantic versions and npm-style ranges, UUIDs of version 4 and 7, validation with paths, stable codes and common rules, text positions, edits, snippets, diagnostics, line breaks and decoding, rules for names, close matches, the containment of foreign code, `Outcome`, collections, data sizes, admission, criticality and single flight, deadlines, secure entropy, shuffles and random fractions, the masked process environment and single variables of it, command line and environment parameters, principals, architecture contracts and the `Davils*` annotations |
 | `kore-testing` | `com.davils:kore-testing` | Deterministic UUIDs, marked text, hostile text and clocks for tests; keep it out of production class paths |
 | `kore-serialization` | `com.davils:kore-serialization` | Serializers of kotlinx-serialization for durations, data sizes, versions, UUIDs and violation codes, and `TextSerializer` for identifiers of your own |
+| `kore-kheck` | `com.davils:kore-kheck` | The logging API of the Davils libraries: `Logger`, levels, hierarchical names and typed events, fields, markers and values, bounded and escaped; kheck implements it |
 
 Kore is a Kotlin Multiplatform library for two targets, `jvm` and `wasmJs`, and is written for Kotlin 2.4 or newer.
 Besides the Kotlin standard library (2.4.21 or newer) `kore-core` has a single runtime dependency,
-`kotlinx-coroutines-core`; `kore-serialization` adds `kotlinx-serialization-core`.
+`kotlinx-coroutines-core`; `kore-serialization` adds `kotlinx-serialization-core`, and `kore-kheck` needs nothing
+but `kore-core`.
 On the JVM it requires JDK 25, and `kore-core` is a named Java module, `com.davils.kore.core`. On Wasm it is tested
 under Node.js and runs in the browser as well.
 
@@ -42,13 +44,14 @@ dependencyResolutionManagement {
 dependencies {
     implementation("com.davils:kore-core:3.1.0")
     implementation("com.davils:kore-serialization:3.1.0")   // only if you use kotlinx-serialization
+    implementation("com.davils:kore-kheck:3.2.0")           // only if your library logs
     testImplementation("com.davils:kore-testing:3.1.0")
 }
 ```
 
 Gradle picks the JVM or the Wasm variant from these coordinates. A Maven build names the JVM artifacts directly, from
-2.0.0 on `com.davils:kore-core-jvm` and `com.davils:kore-testing-jvm`, and from 2.1.1 on
-`com.davils:kore-serialization-jvm`.
+2.0.0 on `com.davils:kore-core-jvm` and `com.davils:kore-testing-jvm`, from 2.1.1 on
+`com.davils:kore-serialization-jvm` and from 3.2.0 on `com.davils:kore-kheck-jvm`.
 
 Snapshots of the `develop` branch are in `https://repo.davils.com/snapshots`. They are neither signed nor attested
 and not meant for production.
@@ -168,6 +171,26 @@ class Settings(@Contextual val timeout: Duration, @Contextual val limit: DataSiz
 val json = Json { serializersModule = coreSerializers }
 json.decodeFromString<Settings>("""{"timeout": "45s", "limit": "64 MiB"}""")
 ```
+
+### Logging
+
+```kotlin
+class Invoices(private val logger: Logger = Logger.None) {
+    fun send(invoice: Invoice) {
+        logger.info {
+            field("invoice", invoice.number)
+            duration("took", invoice.elapsed)
+            secret("token")
+            marker(LogMarker.AUDIT)
+            "Invoice sent"
+        }
+    }
+}
+```
+
+A library takes a `Logger` and falls back to `Logger.None`; an application passes one from its logging engine, such
+as kheck. A disabled level costs one check and allocates nothing. What exceeds `com.davils.kore.kheck.Limits` is
+left out and counted in `LogEvent.omitted`, never refused, and a secret is never stored at all.
 
 ## Security
 

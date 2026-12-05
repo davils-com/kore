@@ -16,6 +16,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `java.util.Map.copyOf` and `java.util.Set.copyOf` iterate in an order that changes from one start of the JVM to the
   next, so a record or a report built from them would read differently on every run. The implementation comes from
   kheck-api 2.0.0, where it was `com.davils.kheck.api.internal.orderedCopy`.
+- **`kore-kheck` is the logging API of the Davils libraries.** The new module, `com.davils:kore-kheck` with the
+  packages `com.davils.kore.kheck` and `com.davils.kore.kheck.record`, holds `Logger` with `Logger.None`, `LogLevel`,
+  `LoggerName`, `Limits`, the inline calls `log`, `trace`, `debug`, `info`, `warn` and `error`, and the records
+  `LogEvent`, `LogEventBuilder`, `LogFieldsBuilder`, `LogMarker` and `LogValue`. It depends on `kore-core` alone, so
+  konfetti, kollect, knot, kontinuity and konnect can log without depending on kheck, whose engine depends on them;
+  kheck becomes an implementation of this API. A disabled call checks `isEnabled` and allocates nothing, which a JVM
+  test pins with the escape analysis of the JIT switched off. A call never throws: what exceeds `Limits` is left out
+  and counted in `LogEvent.omitted`, as the new exception in `AGENTS.md` describes.
+- **The code comes from kheck-api 2.0.0** and keeps its behaviour, with every declaration at `@since 3.2.0`:
+
+  | kheck-api 2.0.0 | kore 3.2.0 |
+  |---|---|
+  | `com.davils.kheck.api.Logger`, `LogLevel`, `LoggerName`, `Limits` | `com.davils.kore.kheck.Logger`, `LogLevel`, `LoggerName`, `Limits` |
+  | `com.davils.kheck.api.log`, `trace`, `debug`, `info`, `warn`, `error` | `com.davils.kore.kheck.log`, `trace`, `debug`, `info`, `warn`, `error` |
+  | `com.davils.kheck.api.record.LogEvent`, `LogEventBuilder`, `LogFieldsBuilder`, `LogMarker`, `LogValue` | `com.davils.kore.kheck.record.LogEvent`, `LogEventBuilder`, `LogFieldsBuilder`, `LogMarker`, `LogValue` |
+  | `com.davils.kheck.api.internal.orderedCopy` | `com.davils.kore.core.collection.orderedCopy` in `kore-core` |
+  | `FrozenMap`, `FrozenSet`, `FrozenEntry` in `com.davils.kheck.api.internal` | internal `ReadOnlyMap`, `ReadOnlySet`, `ReadOnlyEntry` in `com.davils.kore.core.collection` |
+  | `platformNameOf` in `com.davils.kheck.api.internal.platform` | internal `platformNameOf` in `com.davils.kore.kheck` |
+
+  `LoggerName.bounded`, the constructor of `LogFieldsBuilder`, `LogFieldsBuilder.omitted` and
+  `LogFieldsBuilder.collected` stay `@DavilsInternal` for kheck and change only in a major version of Kore.
+- **Three details differ from kheck-api 2.0.0.** `LogEvent.toString` escapes the names of the fields and the type of
+  the cause, which kheck-api showed as they were, so a hostile field name could forge a line through it.
+  `LoggerName.child` refuses a name that would be too long before it builds it, and `LogMarker` checks the length of
+  its name before it looks for a character that is not blank; both throw the same `IllegalArgumentException` as
+  before.
 
 ## 3.1.0 - 2026-12-04
 

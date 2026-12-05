@@ -140,6 +140,7 @@ style:
     active: true
     excludes:
       - '**/outcome/Outcome.kt'
+      - '**/kheck/record/LogValue.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

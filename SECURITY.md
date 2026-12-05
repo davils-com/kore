@@ -30,8 +30,8 @@ We acknowledge a report within three working days and agree on a disclosure date
 
 Kore is a library: it runs with the privileges of the application that uses it. It treats everything it reads
 from outside the program as untrusted: command line arguments, environment variables, values of parameter
-sources, version strings, UUIDs, names, data sizes, encoded bytes, serialized documents, text, file paths and the
-attributes of principals.
+sources, version strings, UUIDs, names, data sizes, encoded bytes, serialized documents, text, file paths, the
+attributes of principals and everything a library logs through `kore-kheck`.
 
 The following are **in scope**:
 
@@ -43,13 +43,18 @@ The following are **in scope**:
   version range or a converter that accepts what it documents as refused,
 - a weakness in the generation of UUIDs,
 - a `NameRule`, a decoder of `decodeText` or a serializer of `kore-serialization` that accepts what it documents as
-  refused, or the process environment revealing a value through its `toString`.
+  refused, or the process environment revealing a value through its `toString`,
+- a call of a `Logger` of `kore-kheck` that throws, allocates although its level is disabled, or leaves out part of a
+  record beyond its `Limits` without counting it in `LogEvent.omitted`, a logger name, field name, marker or value
+  whose `toString` is not escaped, or a `LogValue.Secret` that reveals anything about the secret.
 
 The following are **not** vulnerabilities in Kore:
 
 - a vulnerability in the JDK, the Kotlin standard library, `kotlinx.coroutines` or `kotlinx-serialization` — report
   those to the
   respective project,
+- an implementation of the `Logger` of `kore-kheck`, such as kheck, that writes a record unescaped or loses the count
+  of omitted parts — report it to that implementation,
 - an application that passes a secret to a parameter it did not declare as sensitive, or logs a value it read,
 - the time between a path check of a converter and the moment the application opens the file; those checks are
   documented as advisory,
@@ -70,6 +75,10 @@ The following are **not** vulnerabilities in Kore:
   `module-info` of `kore-core` exports only packages with public API, and implementation details live in packages
   it does not export; on the class path every class is reachable. Kore therefore validates in every constructor
   and keeps no secret in any field, internal ones included.
+- `kore-kheck` escapes what its own `toString` shows, but a record reaches a sink through an implementation of
+  `Logger`, which escapes it there. `LogEvent.cause` keeps the throwable as it was given; its `toString` shows only
+  the type, while an implementation decides what of its message and stack it writes. `LoggerName.bounded` shortens a
+  name to `MAX_NAME_LENGTH` code units and may split a surrogate pair; the lone surrogate is escaped where it is shown.
 - Escapes are written as `\u{XXXX}`, `\n`, `\r` and `\t`. A literal backslash in free text is shown as it is, so
   input can display text that looks like an escape, but never a real control character. Right-to-left letters are
   shown as they are; a viewer may reorder the neutral characters around them.
