@@ -27,6 +27,7 @@ import kotlin.io.path.writeLines
 
 private const val CALLS: Int = 1_000_000
 private const val ESCAPE_ANALYSIS: String = "DoEscapeAnalysis"
+internal const val CLASS_PATH: String = "java.class.path"
 
 fun main(arguments: Array<String>) {
     val collecting = CollectingLogger(LogLevel.Off)
@@ -41,7 +42,8 @@ fun main(arguments: Array<String>) {
     logDisabled(logger)
     val allocated = allocatedBytes() - before
 
-    val lines = listOf(escapeAnalysis.value, "$allocated", "${collecting.events.size}")
+    val classPath = System.getProperty(CLASS_PATH)
+    val lines = listOf(escapeAnalysis.value, "$allocated", "${collecting.events.size}", classPath)
     Path(result).writeLines(lines)
 }
 
