@@ -279,6 +279,22 @@ class EventLimitsTest : FunSpec({
             runs shouldBe 0
         }
 
+        test("is still accepted at the top level when the total is used up, and counts each field of its block") {
+            val builder = LogFieldsBuilder()
+            builder.field("all", sharedItems(2))
+            val before = builder.omitted
+            var runs = 0
+            builder.group("late") {
+                runs += 1
+                field(name = "a", value = 1)
+                field(name = "b", value = 2)
+            }
+
+            runs shouldBe 1
+            builder.collected().getValue("late") shouldBe LogValue.Entries(emptyMap())
+            builder.omitted shouldBe before + 2
+        }
+
         test("counts one when the total of values is used up, without running its block") {
             val builder = LogFieldsBuilder()
             var runs = 0

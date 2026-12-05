@@ -34,7 +34,9 @@ import kotlin.time.Instant
  * nested deeper than [Limits.MAX_DEPTH], which becomes [LogValue.Null], and everything beyond the
  * [Limits.MAX_VALUES] of the record are left out. Each part left out is counted once in [omitted], whatever it
  * contained, so that the record says that it is incomplete; the count stops at [Int.MAX_VALUE]. A group that cannot
- * be added is refused before its block runs and counts one.
+ * be added, because of its name, the [Limits.MAX_FIELDS] or, for a group nested in a group, the depth or the
+ * [Limits.MAX_VALUES], is refused before its block runs and counts one. A group at the top level is still accepted
+ * when the [Limits.MAX_VALUES] are used up, and each field its block adds is counted.
  *
  * A builder is used by one thread, inside one call of the logging, and never escapes it. The builder that the block
  * of a [group] receives belongs to that call: what is added to it after [group] returned is lost, and nothing counts

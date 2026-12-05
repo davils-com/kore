@@ -43,29 +43,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LoggerName.bounded`, the constructor of `LogFieldsBuilder`, `LogFieldsBuilder.omitted` and
   `LogFieldsBuilder.collected` stay `@DavilsInternal` for kheck and change only in a major version of Kore.
 - **Some details differ from kheck-api 2.0.0.** Every `LogEvent` keeps the `Limits`, also one built with its
-  constructor, which kheck-api took as it was given. The new `Limits.MAX_VALUES` of 8 192 bounds the values of an
-  event in total, so a list that holds the same list many times over, which kheck-api copied value by value until the
-  memory ran out, is cut after that many values; every part left out, a nested list or group cut at
-  `Limits.MAX_DEPTH` included, is counted once. A list or group at `Limits.MAX_DEPTH` is now kept and only a deeper
-  one becomes `LogValue.Null`, where kheck-api cut one level earlier. `LogEvent.omitted` stops at `Int.MAX_VALUE`
-  instead of overflowing. The first value of a repeated field name is kept and the later one is counted, where
-  kheck-api replaced the first one, so a later field cannot overwrite what was logged before it; no implementation
-  in kheck relies on the replacement. A group that cannot be added, because its name is too long, taken or one too
-  many, or because the depth or the total is used up, counts one and its block never runs. A group takes its name and its place among the fields before its block
-  runs, so a block that reaches an outer builder can neither take that name nor push the fields beyond
-  `Limits.MAX_FIELDS`, and `LogEventBuilder` applies the limits once more when it builds the event. Two events are equal only with the same cause, compared by identity, and
-  the hash code of an event leaves the cause out, where kheck-api called `equals` and `hashCode` of the cause, which
-  a throwable may override. `LogEvent.toString` and the `toString` of `LogValue.Entries` escape and
-  quote the names of the fields, the markers and the type of the cause, which kheck-api showed as they were, so a
-  hostile name could forge a line or the rest of an event through it, and the new `Limits.MAX_SHOWN_LENGTH` of 8 192
-  bounds the text: it ends with `…` where it was cut, and a list or group nested deeper than `Limits.MAX_DEPTH` is
-  shown as `…`, so even a value whose parts are shared is shown in bounded time. `LogValue.Items` and `LogValue.Entries` keep
-  their hash code once computed and compare it before their values, so a value whose parts are shared is hashed in
-  time that grows with its distinct lists and groups, where kheck-api hashed it value by value.
-  `LoggerName.of` and `LoggerName.bounded` document that two long names which share their first `MAX_NAME_LENGTH` code
-  units merge into one logger. `LoggerName.child` refuses a name that would be too long before it builds it, and
-  `LogMarker` checks the length of its name before it looks for a character that is not blank; both throw the same
-  `IllegalArgumentException` as before.
+  constructor, which kheck-api took as it was given. The new `Limits.MAX_VALUES` of 8 192 bounds the values of an event
+  in total, so a list that holds the same list many times over, which kheck-api copied value by value until the memory
+  ran out, is cut after that many values; every part left out, a nested list or group cut at `Limits.MAX_DEPTH`
+  included, is counted once. A list or group at `Limits.MAX_DEPTH` is now kept and only a deeper one becomes
+  `LogValue.Null`, where kheck-api cut one level earlier. `LogEvent.omitted` stops at `Int.MAX_VALUE` instead of
+  overflowing. The first value of a repeated field name is kept and the later one is counted, where kheck-api replaced
+  the first one, so a later field cannot overwrite what was logged before it; no implementation in kheck relies on the
+  replacement. A group that cannot be added, because its name is too long, taken or one too many, or a group nested in a
+  group because the depth or the total is used up, counts one and its block never runs; a group at the top level is
+  still accepted after the total is used up, and each field its block adds is counted. A group takes its name and its
+  place among the fields before its block runs, so a block that reaches an outer builder can neither take that name nor
+  push the fields beyond `Limits.MAX_FIELDS`, and `LogEventBuilder` applies the limits once more when it builds the
+  event. Two events are equal only with the same cause, compared by identity, and the hash code of an event leaves the
+  cause out, where kheck-api called `equals` and `hashCode` of the cause, which a throwable may override.
+  `LogEvent.toString` and the `toString` of `LogValue.Entries` escape and quote the names of the fields, the markers and
+  the type of the cause, which kheck-api showed as they were, so a hostile name could forge a line or the rest of an
+  event through it, and the new `Limits.MAX_SHOWN_LENGTH` of 8 192 bounds the text: it ends with `…` where it was cut,
+  and a list or group nested deeper than `Limits.MAX_DEPTH` is shown as `…`, so even a value whose parts are shared is
+  shown in bounded time. `LogValue.Items` and `LogValue.Entries` keep their hash code once computed and compare it
+  before their values, so a value whose parts are shared is hashed in time that grows with its distinct lists and
+  groups, where kheck-api hashed it value by value. `LoggerName.of` and `LoggerName.bounded` document that two long
+  names which share their first `MAX_NAME_LENGTH` code units merge into one logger. `LoggerName.child` refuses a name
+  that would be too long before it builds it, and `LogMarker` checks the length of its name before it looks for a
+  character that is not blank; both throw the same `IllegalArgumentException` as before.
 
 ### Changed
 

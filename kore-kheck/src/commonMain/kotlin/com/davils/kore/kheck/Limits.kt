@@ -64,9 +64,11 @@ public object Limits {
      *
      * Every item of a list and every entry of a group that the logging looks at takes one of them, kept or left out;
      * the fields of the record themselves are bounded by [MAX_FIELDS] instead. When none is left, the rest of each list
-     * and group is left out and every part of it counted once, whatever it contained, and a group that a builder could
-     * no longer hold is refused before its block runs. So a value whose parts are shared, which could stand for more
-     * values than memory holds, costs no more than this many steps.
+     * and group is left out and every part of it counted once, whatever it contained, and a group nested in a group
+     * that a builder could no longer hold is refused before its block runs and counts one. A group at the top level is
+     * still accepted, because the fields of the record are not charged, and each field its block adds is counted. So a
+     * value whose parts are shared, which could stand for more values than memory holds, costs no more than this many
+     * steps.
      *
      * @since 3.2.0
      */
