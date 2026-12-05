@@ -61,7 +61,7 @@ public class LogEventBuilder @PublishedApi internal constructor() : LogFieldsBui
 
     @PublishedApi
     internal fun build(message: String): LogEvent {
-        val content = EventContent(fields = fields(), markers = markers, omitted = bounds.omitted)
+        val content = EventContent.bounded(fields = fields(), markers = markers, omitted = bounds.omitted)
         return LogEvent(message = message, cause = captured, content = content)
     }
 }

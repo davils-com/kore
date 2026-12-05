@@ -36,7 +36,9 @@ import kotlin.time.Instant
  * contained, so that the record says that it is incomplete; the count stops at [Int.MAX_VALUE]. A group that cannot
  * be added is refused before its block runs and counts one.
  *
- * A builder is used by one thread, inside one call of the logging, and never escapes it. Its constructor, [omitted]
+ * A builder is used by one thread, inside one call of the logging, and never escapes it. The builder that the block
+ * of a [group] receives belongs to that call: what is added to it after [group] returned is lost, and nothing counts
+ * it. Its constructor, [omitted]
  * and [collected] are marked [DavilsInternal] for the implementations of the logging, such as the bridges of other
  * logging frameworks; the opt-in is a marker for the compiler, not an access boundary.
  *
@@ -175,15 +177,20 @@ public open class LogFieldsBuilder @DavilsInternal constructor() {
      * group when no value of the [Limits.MAX_VALUES] is left are refused before [block] runs and count one. A group
      * deeper than [Limits.MAX_DEPTH] becomes [LogValue.Null] without running [block] and counts one as well.
      *
+     * The name and its place among the [Limits.MAX_FIELDS] are taken before [block] runs, so a field or group that
+     * [block] adds to this builder, by a reference it kept, can neither take the name nor push the fields beyond the
+     * limit; it is left out and counted like any other. The builder that [block] receives belongs to this call: what
+     * is added to it after [group] returns, through a reference that outlived the call, is lost and not counted.
+     *
      * @param name the name of the group.
      * @param block adds the fields of the group.
      * @since 3.2.0
      */
     public fun group(name: String, block: LogFieldsBuilder.() -> Unit) {
         if (!admits(name)) return
+        values[name] = LogValue.Null
         if (depth >= Limits.MAX_DEPTH) {
             bounds.count(1)
-            values[name] = LogValue.Null
             return
         }
         val nested = LogFieldsBuilder()

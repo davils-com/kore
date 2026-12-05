@@ -51,7 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of overflowing. The first value of a repeated field name is kept and the later one is counted, where
   kheck-api replaced the first one, so a later field cannot overwrite what was logged before it; no implementation
   in kheck relies on the replacement. A group that cannot be added, because its name is too long, taken or one too
-  many, or because the depth or the total is used up, counts one and its block never runs. Two events are equal only with the same cause, compared by identity, and
+  many, or because the depth or the total is used up, counts one and its block never runs. A group takes its name and its place among the fields before its block
+  runs, so a block that reaches an outer builder can neither take that name nor push the fields beyond
+  `Limits.MAX_FIELDS`, and `LogEventBuilder` applies the limits once more when it builds the event. Two events are equal only with the same cause, compared by identity, and
   the hash code of an event leaves the cause out, where kheck-api called `equals` and `hashCode` of the cause, which
   a throwable may override. `LogEvent.toString` and the `toString` of `LogValue.Entries` escape and
   quote the names of the fields, the markers and the type of the cause, which kheck-api showed as they were, so a

@@ -41,6 +41,7 @@ private const val SHALLOW_SHARING: Int = 3
 private const val DEEP_SHARING: Int = 15
 private const val VERY_DEEP: Int = 50_000
 private const val DEEP_GROUPS: Int = 3_000
+private const val ABUSING_GROUPS: Int = 100
 private const val LOST_PARTS: Int = 3
 private const val FIELD: String = "v"
 private const val MESSAGE: String = "m"
@@ -183,6 +184,38 @@ class EventLimitsTest : FunSpec({
         }
     }
 
+    context("a block that reaches a builder it was not given") {
+        test("cannot push the fields of the record beyond the limit") {
+            val builder = LogEventBuilder()
+            builder.abuse(level = 0)
+
+            builder.collected().size shouldBe Limits.MAX_FIELDS
+            builder.omitted shouldBe ABUSING_GROUPS
+            val event = builder.build(MESSAGE)
+            event.fields.size shouldBe Limits.MAX_FIELDS
+            event.omitted shouldBe ABUSING_GROUPS
+        }
+
+        test("cannot push the entries of a nested group beyond the limit") {
+            val builder = LogEventBuilder()
+            builder.group(FIELD) { abuse(level = 0) }
+
+            val event = builder.build(MESSAGE)
+            val group = event.fields.getValue(FIELD) as LogValue.Entries
+            group.values.size shouldBe Limits.MAX_FIELDS
+            event.omitted shouldBe ABUSING_GROUPS
+        }
+
+        test("cannot take the name of the group whose block runs") {
+            val builder = LogEventBuilder()
+            builder.group(FIELD) { builder.field(name = FIELD, value = MESSAGE) }
+
+            val event = builder.build(MESSAGE)
+            event.fields.getValue(FIELD) shouldBe LogValue.Entries(emptyMap())
+            event.omitted shouldBe 1
+        }
+    }
+
     context("a group that cannot be added") {
         test("counts one and never runs its block, whatever the block would add") {
             val builder = LogFieldsBuilder()
@@ -213,3 +246,18 @@ class EventLimitsTest : FunSpec({
         }
     }
 })
+
+private fun LogFieldsBuilder.abuse(level: Int) {
+    val outer = this
+    var depth = level
+
+    fun LogFieldsBuilder.deeper() {
+        depth += 1
+        if (depth < ABUSING_GROUPS) {
+            outer.group("g$depth") { deeper() }
+            return
+        }
+        repeat(Limits.MAX_FIELDS) { index -> outer.field(name = "a$index", value = index) }
+    }
+    outer.group("g$depth") { deeper() }
+}
