@@ -22,6 +22,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.kheck.Limits
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.fixture.CollectingLogger
+import com.davils.kore.kheck.fixture.MisreportedMap
+import com.davils.kore.kheck.fixture.MisreportedSet
 import com.davils.kore.kheck.fixture.depth
 import com.davils.kore.kheck.fixture.nestedEntries
 import com.davils.kore.kheck.fixture.nestedItems
@@ -41,6 +43,7 @@ private const val SHALLOW_SHARING: Int = 3
 private const val DEEP_SHARING: Int = 15
 private const val VERY_DEEP: Int = 50_000
 private const val DEEP_GROUPS: Int = 3_000
+private const val FEW: Int = 5
 private const val ABUSING_GROUPS: Int = 100
 private const val LOST_PARTS: Int = 3
 private const val FIELD: String = "v"
@@ -75,8 +78,8 @@ class EventLimitsTest : FunSpec({
 
     context("an event built with the constructor") {
         test("keeps every limit of the builder") {
-            val fields = (0..Limits.MAX_FIELDS).associate { index -> "f$index" to LogValue.Null }
-            val markers = (0..Limits.MAX_MARKERS).map { index -> LogMarker("m$index") }.toSet()
+            val fields = fieldsOf(Limits.MAX_FIELDS + 1)
+            val markers = markersOf(Limits.MAX_MARKERS + 1)
             val event = LogEvent(message = MESSAGE, fields = fields, markers = markers, omitted = 1)
 
             event.fields.size shouldBe Limits.MAX_FIELDS
@@ -120,6 +123,33 @@ class EventLimitsTest : FunSpec({
             val event = LogEvent(MESSAGE, fields = fields, omitted = Int.MAX_VALUE)
 
             event.omitted shouldBe Int.MAX_VALUE
+        }
+
+        test("never becomes negative for a map or a set that reports fewer parts than it holds") {
+            val fields = MisreportedMap(fieldsOf(FEW))
+            val markers = MisreportedSet(markersOf(FEW))
+            val event = LogEvent(message = MESSAGE, fields = fields, markers = markers)
+
+            event.fields.size shouldBe FEW
+            event.markers.size shouldBe FEW
+            event.omitted shouldBe 0
+        }
+
+        test("counts what is left out of a map or a set that reports fewer parts than it holds") {
+            val fields = MisreportedMap(fieldsOf(Limits.MAX_FIELDS + 1))
+            val markers = MisreportedSet(markersOf(Limits.MAX_MARKERS + 1))
+            val event = LogEvent(message = MESSAGE, fields = fields, markers = markers)
+
+            event.fields.size shouldBe Limits.MAX_FIELDS
+            event.markers.size shouldBe Limits.MAX_MARKERS
+            event.omitted shouldBe 2
+        }
+
+        test("ignores a negative count") {
+            val bounds = Bounds()
+            bounds.count(-FEW)
+
+            bounds.omitted shouldBe 0
         }
 
         test("stops at the largest integer in every addition") {
@@ -261,3 +291,7 @@ private fun LogFieldsBuilder.abuse(level: Int) {
     }
     outer.group("g$depth") { deeper() }
 }
+
+private fun fieldsOf(count: Int): Map<String, LogValue> = List(count) { index -> "f$index" to LogValue.Null }.toMap()
+
+private fun markersOf(count: Int): Set<LogMarker> = List(count) { index -> LogMarker("m$index") }.toSet()

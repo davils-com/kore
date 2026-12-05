@@ -25,7 +25,7 @@ internal class Bounds {
         private set
 
     fun count(parts: Int) {
-        val total = omitted.toLong() + parts.toLong()
+        val total = omitted.toLong() + parts.coerceAtLeast(minimumValue = 0).toLong()
         omitted = total.coerceAtMost(maximumValue = Int.MAX_VALUE.toLong()).toInt()
     }
 
@@ -42,21 +42,18 @@ internal class Bounds {
         is LogValue.Timestamp, is LogValue.Elapsed, LogValue.Secret, LogValue.Null -> value
     }
 
-    fun fields(source: Map<String, LogValue>): Map<String, LogValue> {
-        val kept = LinkedHashMap<String, LogValue>()
-        val iterator = source.entries.iterator()
-        while (kept.size < Limits.MAX_FIELDS && iterator.hasNext()) {
-            val entry = iterator.next()
-            if (fits(entry.key)) kept[entry.key] = bound(entry.value, level = 1)
-        }
-        count(source.size - kept.size)
-        return kept
-    }
+    fun fields(source: Map<String, LogValue>): Map<String, LogValue> = named(source, level = 1, isCharged = false)
 
     fun markers(source: Set<LogMarker>): Set<LogMarker> {
-        val kept = source.take(Limits.MAX_MARKERS)
-        count(source.size - kept.size)
-        return kept.toCollection(LinkedHashSet(kept.size))
+        val kept = LinkedHashSet<LogMarker>()
+        val iterator = source.iterator()
+        var visited = 0
+        while (kept.size < Limits.MAX_MARKERS && iterator.hasNext()) {
+            visited += 1
+            if (!kept.add(iterator.next())) count(1)
+        }
+        countRest(size = source.size, visited = visited, hasMore = iterator.hasNext())
+        return kept
     }
 
     private fun items(value: LogValue.Items, level: Int): LogValue {
@@ -73,15 +70,32 @@ internal class Bounds {
 
     private fun entries(value: LogValue.Entries, level: Int): LogValue {
         if (level > Limits.MAX_DEPTH) return cut()
-        val source = value.values
+        val kept = named(value.values, level = level + 1, isCharged = true)
+        return LogValue.Entries(kept)
+    }
+
+    private fun named(source: Map<String, LogValue>, level: Int, isCharged: Boolean): Map<String, LogValue> {
         val kept = LinkedHashMap<String, LogValue>()
         val iterator = source.entries.iterator()
-        while (kept.size < Limits.MAX_FIELDS && iterator.hasNext() && take()) {
+        var visited = 0
+        while (kept.size < Limits.MAX_FIELDS && iterator.hasNext() && charges(isCharged)) {
             val entry = iterator.next()
-            if (fits(entry.key)) kept[entry.key] = bound(entry.value, level + 1)
+            visited += 1
+            val name = entry.key
+            val isKept = fits(name) && name !in kept
+            if (isKept) kept[name] = bound(entry.value, level)
+            if (!isKept) count(1)
         }
-        count(source.size - kept.size)
-        return LogValue.Entries(kept)
+        countRest(size = source.size, visited = visited, hasMore = iterator.hasNext())
+        return kept
+    }
+
+    private fun charges(isCharged: Boolean): Boolean = !isCharged || take()
+
+    private fun countRest(size: Int, visited: Int, hasMore: Boolean) {
+        var rest = (size - visited).coerceAtLeast(minimumValue = 0)
+        if (rest == 0 && hasMore) rest = 1
+        count(rest)
     }
 
     private fun cut(): LogValue {
