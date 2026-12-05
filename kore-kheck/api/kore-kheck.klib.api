@@ -238,6 +238,8 @@ final object com.davils.kore.kheck/Limits { // com.davils.kore.kheck/Limits|null
         final fun <get-MAX_MARKERS>(): kotlin/Int // com.davils.kore.kheck/Limits.MAX_MARKERS.<get-MAX_MARKERS>|<get-MAX_MARKERS>(){}[0]
     final const val MAX_NAME_LENGTH // com.davils.kore.kheck/Limits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
         final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.kore.kheck/Limits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_VALUES // com.davils.kore.kheck/Limits.MAX_VALUES|{}MAX_VALUES[0]
+        final fun <get-MAX_VALUES>(): kotlin/Int // com.davils.kore.kheck/Limits.MAX_VALUES.<get-MAX_VALUES>|<get-MAX_VALUES>(){}[0]
 }
 
 final inline fun (com.davils.kore.kheck/Logger).com.davils.kore.kheck/debug(kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.kore.kheck/debug|debug@com.davils.kore.kheck.Logger(kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]

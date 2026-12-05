@@ -33,6 +33,7 @@ private const val ITEMS: String = "items"
 private const val MESSAGE: String = "message"
 private const val LOST_ITEMS: Int = 3
 private const val LOST_ENTRIES: Int = 2
+private const val LOST_FIELDS: Int = 3
 
 @OptIn(DavilsInternal::class)
 class LogFieldsBuilderTest : FunSpec({
@@ -80,11 +81,15 @@ class LogFieldsBuilderTest : FunSpec({
             LogFieldsBuilder().collected() shouldBe emptyMap()
         }
 
-        test("keep the last value of a repeated name") {
+        test("keep the first value of a repeated name and count the later one once, without its value") {
             val builder = LogFieldsBuilder()
+            var isRun = false
             builder.field(name = "name", value = "first")
-            builder.field(name = "name", value = "second")
-            builder.collected() shouldBe mapOf("name" to LogValue.Text("second"))
+            builder.field(name = "name", value = LogValue.Items(List(Limits.MAX_ITEMS * 2) { LogValue.Null }))
+            builder.group("name") { isRun = true }
+            builder.collected() shouldBe mapOf("name" to LogValue.Text("first"))
+            builder.omitted shouldBe 2
+            isRun shouldBe false
         }
     }
 
@@ -94,8 +99,8 @@ class LogFieldsBuilderTest : FunSpec({
             repeat(Limits.MAX_FIELDS + 2) { index -> builder.field("f$index", index) }
             builder.field(name = "f0", value = "replaced")
             builder.collected().size shouldBe Limits.MAX_FIELDS
-            builder.collected()["f0"] shouldBe LogValue.Text("replaced")
-            builder.omitted shouldBe 2
+            builder.collected()["f0"] shouldBe LogValue.Integer(0L)
+            builder.omitted shouldBe LOST_FIELDS
         }
 
         test("leave out and count a field whose name is too long") {

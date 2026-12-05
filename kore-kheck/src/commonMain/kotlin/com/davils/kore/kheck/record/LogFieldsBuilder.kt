@@ -23,12 +23,18 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * Collects the typed fields of a record, in the order they are added; a later field replaces an earlier one of the
- * same name.
+ * Collects the typed fields of a record, in the order they are added.
  *
- * The builder enforces the [Limits]: a field beyond [Limits.MAX_FIELDS], a field whose name is longer than
- * [Limits.MAX_NAME_LENGTH], a value nested deeper than [Limits.MAX_DEPTH] and an item beyond [Limits.MAX_ITEMS] are
- * left out and counted in [omitted], so that the record says that it is incomplete.
+ * The first field of a name wins: a later field or group of the same name is left out and counted once, without
+ * looking at its value, so a name an attacker chooses cannot replace a field the caller set before.
+ *
+ * The builder enforces the [Limits] as it goes, with the same rules as [LogEvent]: a field beyond
+ * [Limits.MAX_FIELDS] and a field whose name is longer than [Limits.MAX_NAME_LENGTH] are left out; in a value, an item
+ * beyond [Limits.MAX_ITEMS], an entry beyond [Limits.MAX_FIELDS] or with a name that is too long, a list or group
+ * nested deeper than [Limits.MAX_DEPTH], which becomes [LogValue.Null], and everything beyond the
+ * [Limits.MAX_VALUES] of the record are left out. Each part left out is counted once in [omitted], whatever it
+ * contained, so that the record says that it is incomplete; the count stops at [Int.MAX_VALUE]. A group that cannot
+ * be added is refused before its block runs and counts one.
  *
  * A builder is used by one thread, inside one call of the logging, and never escapes it. Its constructor, [omitted]
  * and [collected] are marked [DavilsInternal] for the implementations of the logging, such as the bridges of other
@@ -41,34 +47,32 @@ import kotlin.time.Instant
 public open class LogFieldsBuilder @DavilsInternal constructor() {
     private val values = LinkedHashMap<String, LogValue>()
     private var depth: Int = 0
-    private var dropped: Int = 0
+
+    internal var bounds: Bounds = Bounds()
+        private set
 
     /**
-     * How many fields, items and nested values this builder left out so far, nested groups included.
+     * How many fields, items, entries, nested values and markers this builder left out so far, nested groups
+     * included; it stops at [Int.MAX_VALUE].
      *
      * @since 3.2.0
      */
     @DavilsInternal
-    public val omitted: Int get() = dropped
+    public val omitted: Int get() = bounds.omitted
 
     /**
      * Adds a field with a value of any type.
      *
-     * [LogValue.Items] and [LogValue.Entries] are checked against the [Limits] as a whole: what exceeds them is left
-     * out of the stored copy and counted.
+     * [LogValue.Items] and [LogValue.Entries] are copied within the [Limits]: what exceeds them is left out of the
+     * stored copy and counted, and the work is bounded by [Limits.MAX_VALUES] however large or shared the value is.
      *
      * @param name the name of the field.
      * @param value the value of the field.
      * @since 3.2.0
      */
     public fun field(name: String, value: LogValue) {
-        val isTooLong = name.length > Limits.MAX_NAME_LENGTH
-        val isFull = values.size >= Limits.MAX_FIELDS && name !in values
-        if (isTooLong || isFull) {
-            dropped += 1
-            return
-        }
-        values[name] = bounded(value, depth + 1)
+        if (!admits(name)) return
+        values[name] = bounds.bound(value, depth + 1)
     }
 
     /**
@@ -167,20 +171,26 @@ public open class LogFieldsBuilder @DavilsInternal constructor() {
     /**
      * Adds a field that groups the fields [block] adds, such as `http { field("method", "GET") }`.
      *
+     * A group whose name is too long or already taken, a group beyond [Limits.MAX_FIELDS] and a group nested in a
+     * group when no value of the [Limits.MAX_VALUES] is left are refused before [block] runs and count one. A group
+     * deeper than [Limits.MAX_DEPTH] becomes [LogValue.Null] without running [block] and counts one as well.
+     *
      * @param name the name of the group.
      * @param block adds the fields of the group.
      * @since 3.2.0
      */
     public fun group(name: String, block: LogFieldsBuilder.() -> Unit) {
-        if (depth + 1 >= Limits.MAX_DEPTH) {
-            dropped += 1
+        if (!admits(name)) return
+        if (depth >= Limits.MAX_DEPTH) {
+            bounds.count(1)
+            values[name] = LogValue.Null
             return
         }
         val nested = LogFieldsBuilder()
+        nested.bounds = bounds
         nested.depth = depth + 1
         nested.block()
-        dropped += nested.dropped
-        field(name, LogValue.Entries(nested.values))
+        values[name] = LogValue.Entries(nested.values)
     }
 
     /**
@@ -195,38 +205,13 @@ public open class LogFieldsBuilder @DavilsInternal constructor() {
         return LinkedHashMap(values)
     }
 
-    private fun bounded(value: LogValue, level: Int): LogValue = when (value) {
-        is LogValue.Items -> boundedItems(value, level)
-        is LogValue.Entries -> boundedEntries(value, level)
-        is LogValue.Text, is LogValue.Integer, is LogValue.Decimal, is LogValue.Bool -> value
-        is LogValue.Timestamp, is LogValue.Elapsed, LogValue.Secret, LogValue.Null -> value
-    }
+    internal fun fields(): Map<String, LogValue> = values
 
-    private fun boundedItems(value: LogValue.Items, level: Int): LogValue {
-        if (level >= Limits.MAX_DEPTH) return omittedValue()
-        val kept = value.values.take(Limits.MAX_ITEMS)
-        dropped += value.values.size - kept.size
-        return LogValue.Items(kept.map { item -> bounded(item, level + 1) })
-    }
-
-    private fun boundedEntries(value: LogValue.Entries, level: Int): LogValue {
-        if (level >= Limits.MAX_DEPTH) return omittedValue()
-        val kept = LinkedHashMap<String, LogValue>()
-        value.values.forEach { (name, nested) -> keep(target = kept, name = name, value = nested, level = level) }
-        return LogValue.Entries(kept)
-    }
-
-    private fun keep(target: MutableMap<String, LogValue>, name: String, value: LogValue, level: Int) {
-        val isAdmitted = target.size < Limits.MAX_FIELDS && name.length <= Limits.MAX_NAME_LENGTH
-        if (!isAdmitted) {
-            dropped += 1
-            return
-        }
-        target[name] = bounded(value, level + 1)
-    }
-
-    private fun omittedValue(): LogValue {
-        dropped += 1
-        return LogValue.Null
+    private fun admits(name: String): Boolean {
+        val isTaken = name in values
+        val isRefused = !Bounds.fits(name) || isTaken || values.size >= Limits.MAX_FIELDS
+        val isAdmitted = !isRefused && (depth == 0 || bounds.take())
+        if (!isAdmitted) bounds.count(1)
+        return isAdmitted
     }
 }

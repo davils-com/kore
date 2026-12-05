@@ -254,6 +254,10 @@ public sealed interface LogValue {
     /**
      * A list of values.
      *
+     * The list is a plain container: it makes a shallow copy of [values] and applies no limit, so building one costs
+     * one pass over [values] and never hashes or visits a nested value. The [Limits][com.davils.kore.kheck.Limits]
+     * apply when an event is built from it, which keeps a bounded copy.
+     *
      * @param values the values, copied.
      * @since 3.2.0
      */
@@ -294,6 +298,10 @@ public sealed interface LogValue {
 
     /**
      * A group of named values, such as the fields of an object.
+     *
+     * The group is a plain container like [Items]: it makes a shallow copy of [values], hashing each name once and
+     * never a value, and applies no limit; the [Limits][com.davils.kore.kheck.Limits] apply when an event is built
+     * from it.
      *
      * @param values the named values, copied in their order.
      * @since 3.2.0

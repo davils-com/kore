@@ -104,13 +104,14 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
 - **Limits before work.** Every entry point checks its input against `Limits` before it does work that grows
   with the input, and refuses what is too large with a violation or an exception. Nothing is truncated silently.
   A new limit goes into `Limits`, never into a private constant.
-  The one exception is a call of a `Logger` in `kore-kheck`, which never throws, because a failure of the logging
-  must not become a failure of the code that logs. Within a call it refuses nothing: a field, an item, a nested value
-  or a marker beyond `com.davils.kore.kheck.Limits` is left out and counted in `LogEvent.omitted`, which every
-  implementation writes with the record, so the loss is never silent. `LoggerName.of` and `LoggerName.bounded` shorten
-  a name to `MAX_NAME_LENGTH` instead of refusing it, for the name of a type and the name a bridge of another
-  logging framework hands over, and document it. What a caller creates outside a call, a `LoggerName` or a
-  `LogMarker`, is refused with an exception as everywhere else. The exception covers these cases and nothing else.
+  The one exception is a call of a `Logger` in `kore-kheck`, which never throws, because a failure of the logging must
+  not become a failure of the code that logs. Within a call it refuses nothing, and neither does any `LogEvent`, however
+  it is built, through a call, a `LogEventBuilder` or its constructor: a field, an item, a nested value or a marker
+  beyond `com.davils.kore.kheck.Limits` is left out and counted in `LogEvent.omitted`, which every implementation writes
+  with the record, so the loss is never silent. `LoggerName.of` and `LoggerName.bounded` shorten a name to
+  `MAX_NAME_LENGTH` instead of refusing it, for the name of a type and the name a bridge of another logging framework
+  hands over, and document it. What a caller creates outside a call, a `LoggerName` or a `LogMarker`, is refused with an
+  exception as everywhere else. The exception covers these cases and nothing else.
 - **Escape untrusted text exactly once, at the sink.** Whatever shows text that may come from input, such as an
   exception message, a `toString`, a usage text or a report, writes it through the internal `SafeDisplay`, which
   escapes control, format and separator characters, bidirectional overrides and lone surrogates and bounds the

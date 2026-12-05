@@ -17,7 +17,6 @@
 package com.davils.kore.kheck.record
 
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.collection.orderedCopy
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.kheck.Limits
 
@@ -27,40 +26,64 @@ import com.davils.kore.kheck.Limits
  * The level, the time and the logger are added by the logging when the event becomes a record. An event is
  * immutable; the collections it is given are copied.
  *
- * @param message the message, plain text that every layout escapes where it writes it.
- * @param fields the named values of the event, in the order they were added.
- * @param cause the throwable the event reports, if any.
- * @param markers the markers that classify the event.
- * @param omitted how many fields, values and markers were left out because they exceeded the [Limits]; every layout
- * writes this count when it is not zero.
- * @throws IllegalArgumentException if [omitted] is negative.
+ * Every event keeps the [Limits], however it is built, through a call of a [com.davils.kore.kheck.Logger], a
+ * [LogEventBuilder] or this constructor: a field beyond [Limits.MAX_FIELDS] or with a name longer than
+ * [Limits.MAX_NAME_LENGTH], a marker beyond [Limits.MAX_MARKERS], and in a value an item beyond [Limits.MAX_ITEMS],
+ * an entry beyond [Limits.MAX_FIELDS] or with a name that is too long, a list or group nested deeper than
+ * [Limits.MAX_DEPTH], which becomes [LogValue.Null], and everything beyond the [Limits.MAX_VALUES] of the event are
+ * left out and counted in [omitted]. The work of the constructor is bounded by these limits, however large, deep or
+ * shared the values it is given are, except for one pass over the fields and markers themselves.
+ *
+ * @property message the message, plain text that every layout escapes where it writes it.
+ * @property cause the throwable the event reports, if any.
  * @since 3.2.0
  */
 @OptIn(DavilsInternal::class)
-public class LogEvent(
+public class LogEvent internal constructor(
     public val message: String,
-    fields: Map<String, LogValue> = emptyMap(),
-    public val cause: Throwable? = null,
-    markers: Set<LogMarker> = emptySet(),
-    public val omitted: Int = 0,
+    public val cause: Throwable?,
+    content: EventContent,
 ) {
-    init {
-        require(omitted >= 0) { NEGATIVE_OMITTED }
-    }
-
     /**
-     * The named values of the event, in the order they were added; the map cannot be changed.
+     * The named values of the event, in the order they were added, within the [Limits]; the map cannot be changed.
      *
      * @since 3.2.0
      */
-    public val fields: Map<String, LogValue> = fields.orderedCopy()
+    public val fields: Map<String, LogValue> = content.fields
 
     /**
-     * The markers that classify the event; the set cannot be changed.
+     * The markers that classify the event, at most [Limits.MAX_MARKERS]; the set cannot be changed.
      *
      * @since 3.2.0
      */
-    public val markers: Set<LogMarker> = markers.orderedCopy()
+    public val markers: Set<LogMarker> = content.markers
+
+    /**
+     * How many fields, items, entries, nested values and markers were left out because they exceeded the [Limits];
+     * every layout writes this count when it is not zero. The count stops at [Int.MAX_VALUE] instead of overflowing.
+     *
+     * @since 3.2.0
+     */
+    public val omitted: Int = content.omitted
+
+    /**
+     * Creates an event from its parts and applies the [Limits] to them.
+     *
+     * @param message the message, plain text that every layout escapes where it writes it.
+     * @param fields the named values of the event, in the order they were added.
+     * @param cause the throwable the event reports, if any.
+     * @param markers the markers that classify the event.
+     * @param omitted how many parts the caller already left out, to which the parts left out here are added.
+     * @throws IllegalArgumentException if [omitted] is negative.
+     * @since 3.2.0
+     */
+    public constructor(
+        message: String,
+        fields: Map<String, LogValue> = emptyMap(),
+        cause: Throwable? = null,
+        markers: Set<LogMarker> = emptySet(),
+        omitted: Int = 0,
+    ) : this(message = message, cause = cause, content = EventContent.bounded(fields, markers, omitted))
 
     /**
      * Returns whether [other] is an event with the same message, fields, cause, markers and count of omitted parts.
@@ -109,6 +132,5 @@ public class LogEvent(
         private const val HASH_FACTOR: Int = 31
         private const val NONE: String = "none"
         private const val ANONYMOUS: String = "anonymous"
-        private const val NEGATIVE_OMITTED: String = "The count of omitted parts must not be negative"
     }
 }

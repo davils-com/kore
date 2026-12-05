@@ -33,7 +33,6 @@ import com.davils.kore.kheck.Limits
 public class LogEventBuilder @PublishedApi internal constructor() : LogFieldsBuilder() {
     private var captured: Throwable? = null
     private val markers = LinkedHashSet<LogMarker>()
-    private var droppedMarkers: Int = 0
 
     /**
      * Sets the throwable the event reports; a second call replaces the first.
@@ -46,7 +45,7 @@ public class LogEventBuilder @PublishedApi internal constructor() : LogFieldsBui
     }
 
     /**
-     * Adds a marker that classifies the event.
+     * Adds a marker that classifies the event; a marker it already has is not added again.
      *
      * @param marker the marker.
      * @since 3.2.0
@@ -54,18 +53,15 @@ public class LogEventBuilder @PublishedApi internal constructor() : LogFieldsBui
     public fun marker(marker: LogMarker) {
         val isFull = markers.size >= Limits.MAX_MARKERS && marker !in markers
         if (isFull) {
-            droppedMarkers += 1
+            bounds.count(1)
             return
         }
         markers += marker
     }
 
     @PublishedApi
-    internal fun build(message: String): LogEvent = LogEvent(
-        message = message,
-        fields = collected(),
-        cause = captured,
-        markers = markers,
-        omitted = omitted + droppedMarkers,
-    )
+    internal fun build(message: String): LogEvent {
+        val content = EventContent(fields = fields(), markers = markers, omitted = bounds.omitted)
+        return LogEvent(message = message, cause = captured, content = content)
+    }
 }
