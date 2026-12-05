@@ -24,6 +24,9 @@ import com.davils.kore.kheck.record.LogEventBuilder
  * [event] runs on the calling thread, at once, and only when the record will be written, so building the message
  * costs nothing for a disabled level. It returns the message and may add fields, a cause and markers.
  *
+ * The logging itself never throws: what exceeds the [Limits] is left out and counted. An exception that [event]
+ * throws is the caller's own and is not caught: it reaches the caller, and nothing is logged.
+ *
  * @param level the level of the record; [LogLevel.Off] logs nothing.
  * @param event builds the record and returns its message.
  * @since 3.2.0

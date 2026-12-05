@@ -44,9 +44,10 @@ The following are **in scope**:
 - a weakness in the generation of UUIDs,
 - a `NameRule`, a decoder of `decodeText` or a serializer of `kore-serialization` that accepts what it documents as
   refused, or the process environment revealing a value through its `toString`,
-- a call of a `Logger` of `kore-kheck` that throws, allocates although its level is disabled, or leaves out part of a
-  record beyond its `Limits` without counting it in `LogEvent.omitted`, a logger name, field name, marker or value
-  whose `toString` is not escaped, or a `LogValue.Secret` that reveals anything about the secret.
+- a call of a `Logger` of `kore-kheck` whose logging throws, rather than the caller's own block, allocates although
+  its level is disabled, or leaves out part of a record beyond its `Limits` without counting it in `LogEvent.omitted`,
+  a logger name, field name, marker or value whose `toString` is not escaped, or a `LogValue.Secret` that reveals
+  anything about the secret.
 
 The following are **not** vulnerabilities in Kore:
 

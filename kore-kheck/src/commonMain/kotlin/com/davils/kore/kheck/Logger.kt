@@ -26,8 +26,10 @@ import com.davils.kore.kheck.record.LogEvent
  * An application creates its loggers from its logging engine, such as kheck; a library takes a [Logger] as a
  * parameter and falls back to [None].
  *
- * An implementation is safe to call from any thread and from any coroutine, never blocks for long and never throws:
- * a failure of the logging must not become a failure of the code that logs.
+ * An implementation is safe to call from any thread and from any coroutine, never blocks for long and never throws,
+ * and neither does the logging of a call: a failure of the logging must not become a failure of the code that logs.
+ * An exception that the caller's own block of a call throws, while it builds the message or the fields, is not caught:
+ * it reaches the caller, and nothing is logged.
  *
  * @since 3.2.0
  */

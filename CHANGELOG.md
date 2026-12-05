@@ -26,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   konfetti, kollect, knot, kontinuity and konnect can log without depending on kheck, whose engine depends on them;
   kheck becomes an implementation of this API. A disabled call checks `isEnabled` and allocates nothing, which a JVM
   test pins in a JVM of its own, started with `-XX:-DoEscapeAnalysis`, so the escape analysis of the JIT cannot hide
-  an allocation. A call never throws: what exceeds `Limits` is left out
-  and counted in `LogEvent.omitted`, as the new exception in `AGENTS.md` describes.
+  an allocation. The logging of a call never throws: what exceeds `Limits` is left out and counted in
+  `LogEvent.omitted`, as the new exception in `AGENTS.md` describes. An exception that the caller's own block
+  throws is not caught and reaches the caller.
 - **The code comes from kheck-api 2.0.0** and keeps its behaviour, with every declaration at `@since 3.2.0`:
 
   | kheck-api 2.0.0 | kore 3.2.0 |

@@ -19,6 +19,7 @@ package com.davils.kore.kheck
 import com.davils.kore.kheck.fixture.CollectingLogger
 import com.davils.kore.kheck.record.LogEvent
 import com.davils.kore.kheck.record.LogMarker
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -70,6 +71,21 @@ class LoggerTest : FunSpec({
     }
 
     context("a call at or above the threshold") {
+        test("lets an exception of the caller's own block reach the caller and logs nothing") {
+            val logger = CollectingLogger(LogLevel.Trace)
+            val failure = IllegalStateException(MESSAGE)
+
+            val thrown = shouldThrow<IllegalStateException> {
+                logger.info {
+                    field("before", 1)
+                    throw failure
+                }
+            }
+
+            thrown shouldBeSameInstanceAs failure
+            logger.events.shouldBeEmpty()
+        }
+
         test("emits one event per level with its fields, its cause and its markers") {
             val logger = CollectingLogger(LogLevel.Trace)
             val failure = IllegalStateException("refused")
