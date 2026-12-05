@@ -16,74 +16,56 @@
 
 package com.davils.kore.kheck
 
-import com.davils.kore.kheck.fixture.CollectingLogger
-import com.davils.kore.kheck.record.LogMarker
-import com.davils.kore.kheck.record.LogValue
-import com.sun.management.ThreadMXBean
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.longs.shouldBeLessThan
-import java.lang.management.ManagementFactory
-import java.util.concurrent.FutureTask
-import kotlin.concurrent.thread
+import io.kotest.matchers.shouldBe
+import java.util.concurrent.TimeUnit
+import kotlin.io.path.Path
+import kotlin.io.path.createTempFile
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.readLines
 
-private const val CALLS: Int = 1_000_000
+internal const val BELOW_THRESHOLD: String = "below-threshold"
+internal const val LOGGING_NOTHING: String = "logging-nothing"
 private const val ALLOWED_BYTES: Long = 64L * 1024L
+private const val PROBE: String = "com.davils.kore.kheck.DisabledCallProbeKt"
+private const val WITHOUT_ESCAPE_ANALYSIS: String = "-XX:-DoEscapeAnalysis"
+private const val MINUTES_TO_WAIT: Long = 2L
 
 class DisabledCallCostTest : FunSpec({
     context("a call below the threshold of its logger") {
-        test("allocates nothing, however often it runs and whatever its block would build") {
-            val logger = CollectingLogger(LogLevel.Off)
+        test("allocates nothing without the escape analysis of the JIT, whatever its block would build") {
+            val (escapeAnalysis, allocated, events) = measuredWithoutEscapeAnalysis(BELOW_THRESHOLD)
 
-            allocatedOnOwnThread { logDisabled(logger) } shouldBeLessThan ALLOWED_BYTES
-            logger.events.shouldBeEmpty()
+            escapeAnalysis shouldBe "false"
+            allocated.toLong() shouldBeLessThan ALLOWED_BYTES
+            events shouldBe "0"
         }
     }
 
     context("a call on the logger that logs nothing") {
-        test("allocates nothing, however often it runs") {
-            allocatedOnOwnThread { logDisabled(Logger.None) } shouldBeLessThan ALLOWED_BYTES
+        test("allocates nothing without the escape analysis of the JIT, however often it runs") {
+            val (escapeAnalysis, allocated) = measuredWithoutEscapeAnalysis(LOGGING_NOTHING)
+
+            escapeAnalysis shouldBe "false"
+            allocated.toLong() shouldBeLessThan ALLOWED_BYTES
         }
     }
 })
 
-private fun logDisabled(logger: Logger) {
-    val failure = IllegalStateException("refused")
-    repeat(CALLS) { index ->
-        logger.trace { "trace $index" }
-        logger.debug {
-            field("index", index)
-            group("peer") { field("port", index) }
-            "debug $index"
-        }
-        logger.info {
-            field("items", LogValue.Items(listOf(LogValue.Integer(index.toLong()))))
-            marker(LogMarker("m$index"))
-            "info $index"
-        }
-        logger.warn { "warn $index" }
-        logger.error {
-            cause(failure)
-            "error $index"
-        }
-        logger.log(LogLevel.Off) { "off $index" }
-    }
-}
-
-private fun allocatedOnOwnThread(calls: () -> Unit): Long {
-    val measurement = FutureTask {
-        calls()
-        val before = allocatedBytes()
-        calls()
-        allocatedBytes() - before
-    }
-    val worker = thread(name = "disabled-call-cost") { measurement.run() }
-    worker.join()
-    return measurement.get()
-}
-
-private fun allocatedBytes(): Long {
-    val threads = ManagementFactory.getThreadMXBean() as ThreadMXBean
-    val current = Thread.currentThread()
-    return threads.getThreadAllocatedBytes(current.threadId())
+private fun measuredWithoutEscapeAnalysis(logger: String): List<String> {
+    val result = createTempFile(prefix = "disabled-call-cost")
+    val java = Path(System.getProperty("java.home"), "bin", "java")
+    val classPath = System.getProperty("java.class.path")
+    val command = listOf(java.toString(), WITHOUT_ESCAPE_ANALYSIS, "-cp", classPath, PROBE, logger, result.toString())
+    val builder = ProcessBuilder(command)
+    builder.inheritIO()
+    val process = builder.start()
+    val isDone = process.waitFor(MINUTES_TO_WAIT, TimeUnit.MINUTES)
+    if (!isDone) process.destroyForcibly()
+    isDone shouldBe true
+    process.exitValue() shouldBe 0
+    val lines = result.readLines()
+    result.deleteExisting()
+    return lines
 }
