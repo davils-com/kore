@@ -123,7 +123,9 @@ public value class LoggerName(public val value: String) {
          * A type without a qualified name, such as a local or anonymous class, falls back to its name on the JVM,
          * such as `com.example.Service$1`, then to its simple name and, when it has none either, to the [ROOT]. A
          * name longer than [Limits.MAX_NAME_LENGTH] is shortened to its first [Limits.MAX_NAME_LENGTH] code units
-         * instead of refused, because the name of a type is chosen by its author, not by input.
+         * instead of refused, because the name of a type is chosen by its author, not by input. Two types whose
+         * names share their first [Limits.MAX_NAME_LENGTH] code units therefore get the same name and log as one
+         * logger, with one level and one place in the hierarchy.
          *
          * @param type the class that logs.
          * @return the name for [type].
@@ -140,7 +142,10 @@ public value class LoggerName(public val value: String) {
          * refused.
          *
          * For the bridges of other logging frameworks, whose names have no limit and whose callers must not fail. The
-         * cut may split a surrogate pair; the lone surrogate is escaped wherever the name is shown.
+         * cut may split a surrogate pair; the lone surrogate is escaped wherever the name is shown. Two texts that
+         * share their first [Limits.MAX_NAME_LENGTH] code units become the same name, so their records merge into one
+         * logger, with one level and one place in the hierarchy; where an attacker chooses such a name, it can pose
+         * as another logger whose name is that long, or move its records under that logger's level.
          *
          * Marked [DavilsInternal] for the implementations of the logging. The opt-in is a marker for the compiler, not
          * an access boundary.

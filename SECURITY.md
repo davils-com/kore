@@ -80,6 +80,9 @@ The following are **not** vulnerabilities in Kore:
   `Logger`, which escapes it there. `LogEvent.cause` keeps the throwable as it was given; its `toString` shows only
   the type, while an implementation decides what of its message and stack it writes. `LoggerName.bounded` shortens a
   name to `MAX_NAME_LENGTH` code units and may split a surrogate pair; the lone surrogate is escaped where it is shown.
+  `LoggerName.of` and `LoggerName.bounded` shorten rather than refuse, so two names that share their first
+  `MAX_NAME_LENGTH` code units become one name and their records merge into one logger, with one level; a name an
+  attacker chooses that long can pose as another logger whose name is as long.
 - On Wasm the hash tables of Kotlin probe linearly, so keys that share one hash code, such as the strings `Aa` and
   `BB` and their concatenations, make a `HashMap`, a `HashSet` and every copy that hashes its keys, such as
   `orderedCopy`, slow down with the square of their number: 16,384 such keys took about 1.3 seconds where the JVM,

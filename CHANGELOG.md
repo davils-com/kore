@@ -58,9 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hostile name could forge a line or the rest of an event through it, and the new `Limits.MAX_SHOWN_LENGTH` of 8 192
   bounds the text: it ends with `…` where it was cut, and a list or group nested deeper than `Limits.MAX_DEPTH` is
   shown as `…`, so even a value whose parts are shared is shown in bounded time.
-  `LoggerName.child` refuses a name that would be too long before it builds it, and `LogMarker` checks the length of
-  its name before it looks for a character that is not blank; both throw the same `IllegalArgumentException` as
-  before.
+  `LoggerName.of` and `LoggerName.bounded` document that two long names which share their first `MAX_NAME_LENGTH` code
+  units merge into one logger. `LoggerName.child` refuses a name that would be too long before it builds it, and
+  `LogMarker` checks the length of its name before it looks for a character that is not blank; both throw the same
+  `IllegalArgumentException` as before.
 
 ### Changed
 

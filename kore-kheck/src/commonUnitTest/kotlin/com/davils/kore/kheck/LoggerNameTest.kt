@@ -114,6 +114,13 @@ class LoggerNameTest : FunSpec({
             LoggerName.bounded(SERVICE).value shouldBe SERVICE
             LoggerName.bounded("").isRoot shouldBe true
         }
+
+        @OptIn(DavilsInternal::class)
+        test("merge two long names that share their first code units into one name, as documented") {
+            val prefix = "b".repeat(Limits.MAX_NAME_LENGTH)
+
+            LoggerName.bounded(prefix + "Orders") shouldBe LoggerName.bounded(prefix + "Payments")
+        }
     }
 
     context("showing a name") {
