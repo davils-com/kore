@@ -19,6 +19,9 @@
 package com.davils.kore.core.collection
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.fixture.CountingHash
+import com.davils.kore.core.collection.fixture.fastestRun
+import com.davils.kore.core.collection.fixture.shouldGrowAtMostBy
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
@@ -36,6 +39,9 @@ private const val FIRST: String = "z"
 private const val SECOND: String = "a"
 private const val MANY: Int = 1_000
 private const val MOST_ENTRIES: Int = 64
+private const val FLOOD: Int = 10_000
+private const val MISSING: String = "missing"
+private const val GROWTH: Int = 4
 
 class OrderedCopiesTest : FunSpec({
     context("the ordered copy of a map") {
@@ -46,9 +52,9 @@ class OrderedCopiesTest : FunSpec({
 
             copy.keys.toList() shouldBe listOf(FIRST, SECOND)
             copy[FIRST] shouldBe 1
-            copy["missing"] shouldBe null
+            copy[MISSING] shouldBe null
             copy.containsKey(SECOND) shouldBe true
-            copy.containsKey("missing") shouldBe false
+            copy.containsKey(MISSING) shouldBe false
             copy shouldBe mapOf(SECOND to 2, FIRST to 1)
             copy.hashCode() shouldBe mapOf(SECOND to 2, FIRST to 1).hashCode()
             copy.toString() shouldBe "{z=1, a=2}"
@@ -88,6 +94,37 @@ class OrderedCopiesTest : FunSpec({
             shouldThrowAny { (copy.entries.first() as MutableMap.MutableEntry<String, Int>).setValue(2) }
             shouldThrowAny { (copy.entries.iterator() as MutableIterator<Map.Entry<String, Int>>).remove() }
             copy shouldBe mapOf(FIRST to 1)
+        }
+
+        test("never hashes an entry or a value, however large the value is") {
+            val first = CountingHash(FIRST)
+            val second = CountingHash(SECOND)
+            val copy = linkedMapOf(FIRST to first, SECOND to second).orderedCopy()
+            val keys = copy.entries.map { entry -> entry.key }
+
+            keys shouldBe listOf(FIRST, SECOND)
+            copy[FIRST] shouldBe first
+            first.wasHashed() shouldBe false
+            second.wasHashed() shouldBe false
+        }
+
+        test("finds its entries by key and value without hashing them") {
+            val entries = linkedMapOf(FIRST to 1, SECOND to 2).orderedCopy().entries
+
+            (mapOf(FIRST to 1).entries.first() in entries) shouldBe true
+            (mapOf(FIRST to 2).entries.first() in entries) shouldBe false
+            (mapOf(MISSING to 1).entries.first() in entries) shouldBe false
+            entries.size shouldBe 2
+        }
+
+        test("grows linearly with entries whose key and value are equal, which all share one hash code") {
+            val small = flooding(FLOOD)
+            val large = flooding(FLOOD * GROWTH)
+
+            val smallTime = fastestRun { small.orderedCopy() }
+            val largeTime = fastestRun { large.orderedCopy() }
+
+            largeTime.shouldGrowAtMostBy(GROWTH, from = smallTime)
         }
 
         test("of an empty map is the empty map") {
@@ -147,3 +184,8 @@ class OrderedCopiesTest : FunSpec({
         }
     }
 })
+
+private fun flooding(size: Int): Map<String, String> {
+    val keys = List(size) { index -> "k$index" }
+    return keys.associateWith { key -> key }
+}

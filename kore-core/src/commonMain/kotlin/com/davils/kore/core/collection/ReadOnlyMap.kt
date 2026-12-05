@@ -17,14 +17,15 @@
 package com.davils.kore.core.collection
 
 internal class ReadOnlyMap<K : Any, V : Any>(source: Map<K, V>) : AbstractMap<K, V>() {
-    private val backing: LinkedHashMap<K, V> = LinkedHashMap(source)
+    private val backing: LinkedHashMap<K, V> = LinkedHashMap<K, V>(source.size).apply {
+        source.entries.forEach { entry -> put(nonNull(entry.key), nonNull(entry.value)) }
+    }
 
-    override val entries: Set<Map.Entry<K, V>> = ReadOnlySet(entriesOf(backing))
+    override val entries: Set<Map.Entry<K, V>> = ReadOnlyEntries(backing)
+
+    override val size: Int get() = backing.size
 
     override fun get(key: K): V? = backing[key]
 
     override fun containsKey(key: K): Boolean = backing.containsKey(key)
 }
-
-private fun <K : Any, V : Any> entriesOf(map: Map<K, V>): Set<Map.Entry<K, V>> =
-    map.entries.mapTo(LinkedHashSet(map.size)) { entry -> ReadOnlyEntry(entry.key, entry.value) }

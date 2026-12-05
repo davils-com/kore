@@ -15,7 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   views, its entries or its iterators. `immutableMap` and `immutableSet` keep no order on the JVM, where
   `java.util.Map.copyOf` and `java.util.Set.copyOf` iterate in an order that changes from one start of the JVM to the
   next, so a record or a report built from them would read differently on every run. The implementation comes from
-  kheck-api 2.0.0, where it was `com.davils.kheck.api.internal.orderedCopy`.
+  kheck-api 2.0.0, where it was `com.davils.kheck.api.internal.orderedCopy`, but the copy of a map no longer puts
+  its entries into a hash set: kheck-api hashed every entry as `key xor value`, so a map whose keys equal their values
+  took quadratic time, and every value was hashed in depth. The entries are now a read-only view of the copy, and a
+  `null` that Java code smuggles into a map or a set is refused with a `NullPointerException` in both cases.
 - **`kore-kheck` is the logging API of the Davils libraries.** The new module, `com.davils:kore-kheck` with the
   packages `com.davils.kore.kheck` and `com.davils.kore.kheck.record`, holds `Logger` with `Logger.None`, `LogLevel`,
   `LoggerName`, `Limits`, the inline calls `log`, `trace`, `debug`, `info`, `warn` and `error`, and the records
@@ -32,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `com.davils.kheck.api.log`, `trace`, `debug`, `info`, `warn`, `error` | `com.davils.kore.kheck.log`, `trace`, `debug`, `info`, `warn`, `error` |
   | `com.davils.kheck.api.record.LogEvent`, `LogEventBuilder`, `LogFieldsBuilder`, `LogMarker`, `LogValue` | `com.davils.kore.kheck.record.LogEvent`, `LogEventBuilder`, `LogFieldsBuilder`, `LogMarker`, `LogValue` |
   | `com.davils.kheck.api.internal.orderedCopy` | `com.davils.kore.core.collection.orderedCopy` in `kore-core` |
-  | `FrozenMap`, `FrozenSet`, `FrozenEntry` in `com.davils.kheck.api.internal` | internal `ReadOnlyMap`, `ReadOnlySet`, `ReadOnlyEntry` in `com.davils.kore.core.collection` |
+  | `FrozenMap`, `FrozenSet`, `FrozenEntry` in `com.davils.kheck.api.internal` | internal `ReadOnlyMap`, `ReadOnlyEntries`, `ReadOnlyEntry`, `ReadOnlySet` in `com.davils.kore.core.collection` |
   | `platformNameOf` in `com.davils.kheck.api.internal.platform` | internal `platformNameOf` in `com.davils.kore.kheck` |
 
   `LoggerName.bounded`, the constructor of `LogFieldsBuilder`, `LogFieldsBuilder.omitted` and
@@ -42,6 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LoggerName.child` refuses a name that would be too long before it builds it, and `LogMarker` checks the length of
   its name before it looks for a character that is not blank; both throw the same `IllegalArgumentException` as
   before.
+
+### Changed
+
+- **`immutableMap` and `immutableSet` on Wasm no longer hash entries.** Their copies are the same read-only views
+  as `orderedCopy`, so a map whose keys equal their values is copied in linear time there as well. The order, the
+  equality and the refusal of changes are unchanged.
 
 ## 3.1.0 - 2026-12-04
 
