@@ -42,7 +42,7 @@ pluginManagement {
 }
 
 plugins {
-    id("com.davils.kreate.settings") version "5.7.0"
+    id("com.davils.kreate.settings") version "5.7.1"
 }
 
 pluginManagement.repositories {
