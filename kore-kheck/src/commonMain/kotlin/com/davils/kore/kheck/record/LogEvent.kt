@@ -16,7 +16,6 @@
 
 package com.davils.kore.kheck.record
 
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.kheck.Limits
 
 /**
@@ -37,7 +36,6 @@ import com.davils.kore.kheck.Limits
  * @property cause the throwable the event reports, if any.
  * @since 3.2.0
  */
-@OptIn(DavilsInternal::class)
 public class LogEvent internal constructor(
     public val message: String,
     public val cause: Throwable?,
