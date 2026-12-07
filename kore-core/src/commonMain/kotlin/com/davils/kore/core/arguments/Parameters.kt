@@ -185,13 +185,14 @@ public abstract class Parameters(
      * list and reads the environment of the process: `System.getenv` on the JVM, `process.env` under Node.js on Wasm
      * and nothing in a browser.
      *
+     * On the JVM it throws an `InterruptedException` if a converter or a validation rule was interrupted, and a
+     * `VirtualMachineError`, such as an `OutOfMemoryError`, if a converter or a validation rule threw one.
+     *
      * @param argv the command line arguments, without the name of the program.
      * @throws com.davils.kore.core.arguments.report.ParameterException if any parameter is missing, unknown,
      * malformed, too long or invalid; no parameter is assigned then.
      * @throws IllegalStateException if the schema was already loaded or is being loaded.
      * @throws IllegalArgumentException if a parameter group names a property that is not a parameter of this schema.
-     * @throws InterruptedException if a converter or a validation rule was interrupted.
-     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an `OutOfMemoryError`.
      * @since 1.0.0
      */
     public fun load(argv: Array<out String>) {
@@ -207,14 +208,15 @@ public abstract class Parameters(
      * and the warnings are kept in [warnings]. A load that throws leaves the schema unloaded, so it may be loaded
      * again.
      *
+     * On the JVM it throws an `InterruptedException` if a converter or a validation rule was interrupted, and a
+     * `VirtualMachineError`, such as an `OutOfMemoryError`, if a converter or a validation rule threw one.
+     *
      * @param argv the command line arguments, without the name of the program.
      * @param environment the environment variables to read; an entry with an empty value counts as not set.
      * @throws com.davils.kore.core.arguments.report.ParameterException if any parameter is missing, unknown,
      * malformed, too long or invalid; no parameter is assigned then.
      * @throws IllegalStateException if the schema was already loaded or is being loaded.
      * @throws IllegalArgumentException if a parameter group names a property that is not a parameter of this schema.
-     * @throws InterruptedException if a converter or a validation rule was interrupted.
-     * @throws VirtualMachineError if a converter or a validation rule threw one, such as an `OutOfMemoryError`.
      * @since 1.0.0
      */
     public fun load(argv: List<String>, environment: Map<String, String> = processEnvironment()) {
@@ -239,6 +241,10 @@ public abstract class Parameters(
      * [ValueSource.read] throws while the calling coroutine is still active, does not come from the caller and is
      * reported the same way, with an [IllegalStateException] as the cause.
      *
+     * On the JVM it throws an `InterruptedException` if a converter, a validation rule or a source was interrupted,
+     * and a `VirtualMachineError`, such as an `OutOfMemoryError`, if a converter, a validation rule or a source threw
+     * one.
+     *
      * @param argv the command line arguments, without the name of the program.
      * @param sources the sources asked for the values the command line and the environment do not give.
      * @param environment the environment variables to read; an entry with an empty value counts as not set.
@@ -246,10 +252,7 @@ public abstract class Parameters(
      * malformed, too long or invalid, or a source failed; no parameter is assigned then.
      * @throws IllegalStateException if the schema was already loaded or is being loaded.
      * @throws IllegalArgumentException if a parameter group names a property that is not a parameter of this schema.
-     * @throws InterruptedException if a converter, a validation rule or a source was interrupted.
      * @throws kotlin.coroutines.cancellation.CancellationException if the calling coroutine was cancelled.
-     * @throws VirtualMachineError if a converter, a validation rule or a source threw one, such as an
-     * `OutOfMemoryError`.
      * @since 1.0.0
      */
     public suspend fun load(
