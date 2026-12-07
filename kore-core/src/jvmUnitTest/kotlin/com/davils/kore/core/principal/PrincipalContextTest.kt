@@ -26,6 +26,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -44,6 +45,25 @@ private suspend fun savedContextOf(caller: Principal): CoroutineContext =
 
 private suspend fun elementOf(caller: Principal): CoroutineContext.Element =
     withPrincipal(caller) { currentCoroutineContext()[PrincipalElement].shouldNotBeNull() }
+
+private suspend fun launchedWith(element: CoroutineContext.Element): Principal? = coroutineScope {
+    var launched: Principal? = principal(BOB)
+    launch(element) { launched = currentPrincipal() }.join()
+    launched
+}
+
+private suspend fun seenLaterBy(caller: Principal): Principal? {
+    var seen: Principal? = null
+
+    withPrincipal(caller) {
+        launch {
+            delay(LATER_MILLIS.milliseconds)
+            seen = currentPrincipal()
+        }
+    }
+
+    return seen
+}
 
 class PrincipalContextTest : FunSpec({
     context("once its block has returned") {
@@ -66,8 +86,7 @@ class PrincipalContextTest : FunSpec({
             val stolen = elementOf(principal(ALICE, ADMIN))
 
             withPrincipal(principal(BOB)) {
-                var launched: Principal? = principal(BOB)
-                launch(stolen) { launched = currentPrincipal() }.join()
+                val launched = launchedWith(stolen)
 
                 withContext(stolen) { currentPrincipal() }.shouldBeNull()
                 val awaited = async(stolen) { currentPrincipal() }.await()
@@ -87,14 +106,7 @@ class PrincipalContextTest : FunSpec({
 
     context("while its block runs") {
         test("reaches a coroutine launched in the block that outlives the code of the block") {
-            var seen: Principal? = null
-
-            withPrincipal(principal(ALICE)) {
-                launch {
-                    delay(LATER_MILLIS.milliseconds)
-                    seen = currentPrincipal()
-                }
-            }
+            val seen = seenLaterBy(principal(ALICE))
 
             seen shouldBe principal(ALICE)
         }

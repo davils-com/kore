@@ -53,6 +53,16 @@ private const val MOST_ROLES_ASKED: Int = 4
 
 private val someRoles: Arb<String> = Arb.element(READER, EXPORTER, WRITER, ADMIN, AUDITOR)
 
+private suspend fun idSeenByLaunch(caller: Principal): String? {
+    var seen: String? = null
+
+    withPrincipal(caller) {
+        coroutineScope { launch { seen = currentPrincipal()?.id } }
+    }
+
+    return seen
+}
+
 class PrincipalTest : FunSpec({
     context("in a coroutine context") {
         test("is absent until somebody puts it there") {
@@ -74,11 +84,7 @@ class PrincipalTest : FunSpec({
         }
 
         test("reaches a coroutine started with launch inside it") {
-            var seen: String? = null
-
-            withPrincipal(principal(AUDITOR)) {
-                coroutineScope { launch { seen = currentPrincipal()?.id } }
-            }
+            val seen = idSeenByLaunch(principal(AUDITOR))
 
             seen shouldBe AUDITOR
         }

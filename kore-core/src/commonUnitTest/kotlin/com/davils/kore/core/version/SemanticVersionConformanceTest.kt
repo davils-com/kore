@@ -86,17 +86,22 @@ private fun isOfficial(text: String): Boolean {
     return isFitting && text.length <= LONGEST
 }
 
+private suspend fun acceptedAlikeByBoth(): Int {
+    var accepted = 0
+    checkAll(CASES, candidates) { text ->
+        val isAccepted = isOfficial(text)
+        if (isAccepted) accepted++
+        withClue(text) {
+            (SemanticVersion.parseOrNull(text) != null) shouldBe isAccepted
+        }
+    }
+    return accepted
+}
+
 class SemanticVersionConformanceTest : FunSpec({
     context("the regular expression published at semver.org") {
         test("accepts exactly what the parser accepts") {
-            var accepted = 0
-            checkAll(CASES, candidates) { text ->
-                val isAccepted = isOfficial(text)
-                if (isAccepted) accepted++
-                withClue(text) {
-                    (SemanticVersion.parseOrNull(text) != null) shouldBe isAccepted
-                }
-            }
+            val accepted = acceptedAlikeByBoth()
 
             withClue("the generated texts must exercise both answers") {
                 (accepted in CASES / MINIMUM_SHARE..CASES - CASES / MINIMUM_SHARE) shouldBe true

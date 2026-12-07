@@ -41,6 +41,31 @@ private const val FOREIGN_MESSAGE: String =
 
 private fun brokenCall(failure: Throwable): Int = throw failure
 
+private suspend fun isolatedWhileCancelled(failure: Throwable): Result<Int>? {
+    var outcome: Result<Int>? = null
+
+    coroutineScope {
+        launch {
+            currentCoroutineContext().cancel()
+            outcome = isolated { brokenCall(failure) }
+        }
+    }
+
+    return outcome
+}
+
+private suspend fun attemptedUntilCancelled(never: CompletableDeferred<Int>): Result<Int>? {
+    var outcome: Result<Int>? = null
+
+    coroutineScope {
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { outcome = attempted { never.await() } }
+        job.cancelAndJoin()
+        job.isCancelled shouldBe true
+    }
+
+    return outcome
+}
+
 class ContainmentTest : FunSpec({
     context("isolated") {
         test(RETURNS_THE_RESULT) {
@@ -81,14 +106,8 @@ class ContainmentTest : FunSpec({
 
         test("contains a cancellation while its own coroutine is being cancelled") {
             val cancellation = CancellationException("late")
-            var outcome: Result<Int>? = null
 
-            coroutineScope {
-                launch {
-                    currentCoroutineContext().cancel()
-                    outcome = isolated { brokenCall(cancellation) }
-                }
-            }
+            val outcome = isolatedWhileCancelled(cancellation)
 
             val wrapped = outcome?.exceptionOrNull().shouldBeInstanceOf<IllegalStateException>()
             wrapped.cause shouldBeSameInstanceAs cancellation
@@ -124,13 +143,8 @@ class ContainmentTest : FunSpec({
 
         test("passes on the cancellation of its own coroutine") {
             val never = CompletableDeferred<Int>()
-            var outcome: Result<Int>? = null
 
-            coroutineScope {
-                val job = launch(start = CoroutineStart.UNDISPATCHED) { outcome = attempted { never.await() } }
-                job.cancelAndJoin()
-                job.isCancelled shouldBe true
-            }
+            val outcome = attemptedUntilCancelled(never)
 
             outcome.shouldBeNull()
         }

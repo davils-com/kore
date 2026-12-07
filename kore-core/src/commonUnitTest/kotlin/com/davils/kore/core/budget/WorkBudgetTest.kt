@@ -37,6 +37,17 @@ private const val THREE: Long = 3L
 private const val LARGEST_CHARGE: Long = 20L
 private const val MOST_CHARGES: Int = 30
 
+private fun chargeEach(budget: WorkBudget, charges: List<Long>): Boolean {
+    var sum = 0L
+    var isWithin = true
+    charges.forEach { steps ->
+        sum += steps
+        isWithin = isWithin && sum <= budget.maximum
+        budget.tryCharge(steps) shouldBe isWithin
+    }
+    return isWithin
+}
+
 class WorkBudgetTest : FunSpec({
     context("charge") {
         test("takes steps up to the maximum") {
@@ -130,13 +141,7 @@ class WorkBudgetTest : FunSpec({
         test("charges exactly as long as the sum stays within the maximum") {
             checkAll(Arb.list(Arb.long(0L..LARGEST_CHARGE), 0..MOST_CHARGES)) { charges ->
                 val budget = WorkBudget(MAXIMUM * MAXIMUM, LIMIT)
-                var sum = 0L
-                var isWithin = true
-                charges.forEach { steps ->
-                    sum += steps
-                    isWithin = isWithin && sum <= budget.maximum
-                    budget.tryCharge(steps) shouldBe isWithin
-                }
+                val isWithin = chargeEach(budget, charges)
 
                 budget.isExhausted shouldBe !isWithin
                 (budget.spent <= budget.maximum) shouldBe true

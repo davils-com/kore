@@ -35,6 +35,12 @@ private const val INDEXER: String = "indexer"
 private const val EVALUATED: String =
     "This builder was already evaluated by build() or validate(), so nothing in it can be changed any more"
 
+private fun builderKeptBeyondItsBlock(): PrincipalBuilder? {
+    var kept: PrincipalBuilder? = null
+    principal(ALICE) { kept = this }
+    return kept
+}
+
 class PrincipalBuilderTest : FunSpec({
     context("building") {
         test("builds a principal with every field set") {
@@ -160,9 +166,7 @@ class PrincipalBuilderTest : FunSpec({
         }
 
         test("refuses every change made through a builder kept beyond its block") {
-            var kept: PrincipalBuilder? = null
-            principal(ALICE) { kept = this }
-            val builder = kept.shouldNotBeNull()
+            val builder = builderKeptBeyondItsBlock().shouldNotBeNull()
 
             shouldThrow<IllegalStateException> { builder.tenant = ACME }
             shouldThrow<IllegalStateException> { builder.roles(READER) }

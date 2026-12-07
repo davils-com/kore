@@ -41,6 +41,15 @@ private fun scripted(vararg values: Long): Entropy {
     return Entropy { values[index++ % values.size] }
 }
 
+private fun drawsOfRefusedCounts(): Int {
+    var draws = 0
+    val counting = Entropy { draws++.toLong() }
+
+    shouldThrow<IllegalArgumentException> { counting.nextBytes(-1) }
+    shouldThrow<IllegalArgumentException> { counting.nextBytes(Limits.MAX_ENTROPY_BYTES + 1) }
+    return draws
+}
+
 class EntropyTest : FunSpec({
     context("a number below a bound") {
         test("stays within the bound for every source") {
@@ -79,12 +88,7 @@ class EntropyTest : FunSpec({
         }
 
         test("refuse a count that is negative or beyond the limit before drawing") {
-            var draws = 0
-            val counting = Entropy { draws++.toLong() }
-
-            shouldThrow<IllegalArgumentException> { counting.nextBytes(-1) }
-            shouldThrow<IllegalArgumentException> { counting.nextBytes(Limits.MAX_ENTROPY_BYTES + 1) }
-            draws shouldBe 0
+            drawsOfRefusedCounts() shouldBe 0
         }
     }
 

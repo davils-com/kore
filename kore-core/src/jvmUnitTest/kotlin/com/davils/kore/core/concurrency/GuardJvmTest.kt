@@ -26,19 +26,21 @@ import kotlin.concurrent.thread
 private const val THREADS: Int = 8
 private const val INCREMENTS: Int = 10_000
 
+private fun countLocked(shared: Guard): Int {
+    var count = 0
+    val workers = List(THREADS) {
+        thread {
+            repeat(INCREMENTS) { shared.locked { count += 1 } }
+        }
+    }
+    workers.forEach { worker -> worker.join() }
+    return count
+}
+
 class GuardJvmTest : FunSpec({
     context("a guard on the JVM") {
         test("lets one thread at a time into the section") {
-            val shared = guard()
-            var count = 0
-            val workers = List(THREADS) {
-                thread {
-                    repeat(INCREMENTS) { shared.locked { count += 1 } }
-                }
-            }
-            workers.forEach { worker -> worker.join() }
-
-            count shouldBe THREADS * INCREMENTS
+            countLocked(guard()) shouldBe THREADS * INCREMENTS
         }
     }
 })

@@ -29,16 +29,22 @@ import io.kotest.property.checkAll
 private const val MOST_ELEMENTS: Int = 64
 private const val ORDERS_OF_THREE: Int = 6
 private const val TRIALS: Int = 600
+private const val MULTIPLIER: Long = 6_364_136_223_846_793_005L
+private const val INCREMENT: Long = 1_442_695_040_888_963_407L
+
+private fun congruential(seed: Long): Entropy {
+    var bits = seed
+    return Entropy {
+        bits = bits * MULTIPLIER + INCREMENT
+        bits
+    }
+}
 
 class ShufflesTest : FunSpec({
     context("a shuffle") {
         test("keeps every element exactly once") {
             checkAll(Arb.list(Arb.int(), range = 0..MOST_ELEMENTS), Arb.long()) { elements, seed ->
-                var bits = seed
-                val entropy = Entropy {
-                    bits = bits * 6_364_136_223_846_793_005L + 1_442_695_040_888_963_407L
-                    bits
-                }
+                val entropy = congruential(seed)
 
                 elements.shuffled(entropy) shouldContainExactlyInAnyOrder elements
             }

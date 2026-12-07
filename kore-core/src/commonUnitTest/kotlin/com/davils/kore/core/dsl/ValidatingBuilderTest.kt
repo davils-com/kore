@@ -46,6 +46,12 @@ private const val KTOR: String = "io.ktor"
 private const val CONSOLE: String = "console"
 private const val FIRST_SINK_NAME: String = "sinks[0].name"
 
+private fun queueAgain(builder: ProbeBuilder): Boolean {
+    var isRun = false
+    builder.queue { isRun = true }.shouldBeNull()
+    return isRun
+}
+
 class ValidatingBuilderTest : FunSpec({
     context("building") {
         test("builds a valid configuration from nested blocks") {
@@ -179,13 +185,11 @@ class ValidatingBuilderTest : FunSpec({
 
         test("keeps the first of two nested blocks and never runs the second") {
             val builder = ProbeBuilder()
-            var isSecondRun = false
 
             val first = builder.queue { size = 1 }
-            val second = builder.queue { isSecondRun = true }
+            val isSecondRun = queueAgain(builder)
 
             first shouldBe QueueData(1)
-            second.shouldBeNull()
             isSecondRun shouldBe false
             builder.validate().paths() shouldContainExactly listOf("queue")
         }

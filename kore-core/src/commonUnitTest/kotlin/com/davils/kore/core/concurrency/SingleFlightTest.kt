@@ -34,29 +34,32 @@ private const val KEY: String = "entry"
 private const val OTHER_KEY: String = "other"
 private const val ANSWER: Int = 42
 
+private suspend fun runsOfTwoCallers(flight: SingleFlight<String, Int>): Int {
+    val release = CompletableDeferred<Unit>()
+    var runs = 0
+
+    coroutineScope {
+        val leader = async(start = CoroutineStart.UNDISPATCHED) {
+            flight.run(KEY) {
+                runs += 1
+                release.await()
+                ANSWER
+            }
+        }
+        val follower = async(start = CoroutineStart.UNDISPATCHED) { flight.run(KEY) { -1 } }
+        release.complete(Unit)
+
+        leader.await() shouldBe ANSWER
+        follower.await() shouldBe ANSWER
+    }
+
+    return runs
+}
+
 class SingleFlightTest : FunSpec({
     context("concurrent callers for one key") {
         test("share one execution and its result") {
-            val flight = SingleFlight<String, Int>()
-            val release = CompletableDeferred<Unit>()
-            var runs = 0
-
-            coroutineScope {
-                val leader = async(start = CoroutineStart.UNDISPATCHED) {
-                    flight.run(KEY) {
-                        runs += 1
-                        release.await()
-                        ANSWER
-                    }
-                }
-                val follower = async(start = CoroutineStart.UNDISPATCHED) { flight.run(KEY) { -1 } }
-                release.complete(Unit)
-
-                leader.await() shouldBe ANSWER
-                follower.await() shouldBe ANSWER
-            }
-
-            runs shouldBe 1
+            runsOfTwoCallers(SingleFlight()) shouldBe 1
         }
 
         test("share the exception of the execution") {

@@ -61,6 +61,19 @@ private fun alternatives(count: Int): String {
 
 private fun intervals(count: Int): String = List(count) { index -> "[${index + 1}]" }.joinToString(",")
 
+private suspend fun readRangeLikeText(): Int {
+    var read = 0
+    checkAll(FUZZ_CASES, rangeLike) { text ->
+        val failure = runCatching { SemanticVersionRange.parse(text) }.exceptionOrNull()
+        val range = SemanticVersionRange.parseOrNull(text)
+
+        failure?.shouldBeInstanceOf<IllegalArgumentException>()
+        if (range != null) read++
+        if (range != null) withClue(text) { SemanticVersionRange.parse(range.toString()) shouldBe range }
+    }
+    return read
+}
+
 class SemanticVersionRangeGrammarTest : FunSpec({
     context("the comparator limit") {
         test("reads as many comparators as the limit allows") {
@@ -172,15 +185,7 @@ class SemanticVersionRangeGrammarTest : FunSpec({
 
     context("text made of the characters of a range") {
         test("is either refused or read to a range that reads back from its own text") {
-            var read = 0
-            checkAll(FUZZ_CASES, rangeLike) { text ->
-                val failure = runCatching { SemanticVersionRange.parse(text) }.exceptionOrNull()
-                val range = SemanticVersionRange.parseOrNull(text)
-
-                failure?.shouldBeInstanceOf<IllegalArgumentException>()
-                if (range != null) read++
-                if (range != null) withClue(text) { SemanticVersionRange.parse(range.toString()) shouldBe range }
-            }
+            val read = readRangeLikeText()
 
             withClue("the generated texts must exercise reading") { (read > 0) shouldBe true }
         }
