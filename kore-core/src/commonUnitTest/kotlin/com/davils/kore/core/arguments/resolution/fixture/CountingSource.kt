@@ -19,7 +19,7 @@ import com.davils.kore.core.arguments.ParameterInfo
 import com.davils.kore.core.arguments.ValueSource
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 @OptIn(ExperimentalAtomicApi::class)
 internal class CountingSource : ValueSource {
@@ -29,7 +29,7 @@ internal class CountingSource : ValueSource {
 
     override val name: String
         get() {
-            reads.incrementAndFetch()
+            reads += 1
             return "counted"
         }
 

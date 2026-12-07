@@ -23,6 +23,7 @@ import com.davils.kore.core.concurrency.fixture.shouldOpen
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.IOException
@@ -137,6 +138,7 @@ class BlockingCallTest : FunSpec({
             val started = CountDownLatch(1)
             val release = CountDownLatch(1)
             val cancels = AtomicInteger(0)
+            val outcome = AtomicReference<Result<Boolean>?>(null)
             val call = BlockingCall(
                 onCancel = {
                     cancels.incrementAndGet()
@@ -147,7 +149,7 @@ class BlockingCallTest : FunSpec({
                 started.countDown()
                 release.await(PATIENCE, TimeUnit.SECONDS)
             }
-            val worker = thread { runCatching { call.perform() } }
+            val worker = thread { outcome.set(runCatching { call.perform() }) }
             started.shouldOpen()
 
             shouldNotThrowAny { call.cancel() }
@@ -155,6 +157,7 @@ class BlockingCallTest : FunSpec({
             release.countDown()
             worker.join()
             cancels.get() shouldBe 1
+            outcome.get().shouldNotBeNull()
         }
 
         test("never let a virtual machine error of a call that broke off after it was told to stop escape") {
