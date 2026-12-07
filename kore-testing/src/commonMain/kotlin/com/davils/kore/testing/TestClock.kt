@@ -18,7 +18,7 @@ package com.davils.kore.testing
 
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.updateAndFetch
+import kotlin.concurrent.atomics.update
 import kotlin.time.AbstractLongTimeSource
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -75,7 +75,7 @@ public class TestClock(private val start: Instant = Instant.fromEpochMillisecond
             "A test clock moves forward by a finite duration, but was asked to move by $duration"
         }
         val step = duration.inWholeNanoseconds
-        elapsedNanoseconds.updateAndFetch { elapsed -> checkedSum(elapsed = elapsed, step = step) }
+        elapsedNanoseconds.update { elapsed -> checkedSum(elapsed = elapsed, step = step) }
     }
 }
 
