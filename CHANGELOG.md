@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.2.1 - 2026-12-07
+
+### Changed
+
+- **Kore is built with Kotlin 2.5.0, Kreate 5.7.2 and the pipeline of kotlin-workflow 1.2.3.** Every module is
+  compiled with language and API version 2.5, which the progressive mode requires of the newest compiler, so a
+  consumer needs a Kotlin compiler that reads the metadata of Kotlin 2.5. The Wasm tests run on Node.js 24.22.1, the
+  version Kotlin 2.5.0 brings, verified against the signed `SHASUMS256.txt` of Node.js for every platform. The release
+  ships with kotlinx-coroutines 1.11.0 and, in `kore-serialization`, kotlinx-serialization 1.13.0; it depends on no
+  other Davils library.
+- **Kore takes part in the local development of Kreate.** Both settings files apply the settings plugin of Kreate and
+  hand its local repository to the `exclusiveContent` of `com.davils`, so a build that `kreateLocalPublish` installed
+  replaces a released one while local mode is on. `gradle/verification-metadata.xml` admits such builds by the one
+  trust rule for `-local-SNAPSHOT` versions, which the pipeline removes before every CI build.
+- **The code is free of the new warnings of Kotlin 2.5.0 and of the IDE.** `TestClock` advances without an unused
+  result, unused exceptions are caught without a name, and the exceptions that only the JVM throws from
+  `Parameters.load` are named in prose, because the KDoc of common code cannot link them. The tests keep their
+  mutable state out of the initializers of their specs, which Kotlin 2.5.0 reports as never written
+  ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)). The API and the behaviour of every module are unchanged
+  from 3.2.0.
+
 ## 3.2.0 - 2026-12-05
 
 ### Added
