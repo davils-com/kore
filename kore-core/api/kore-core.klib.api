@@ -234,6 +234,11 @@ abstract interface <#A: com.davils.kore.core.architecture.domain/DomainModel, #B
 
 abstract interface <#A: com.davils.kore.core.architecture.domain/DomainModel> com.davils.kore.core.architecture.data/Repository // com.davils.kore.core.architecture.data/Repository|null[0]
 
+abstract interface <#A: out kotlin/Any?> com.davils.kore.core.arguments.conversion/ChoiceConverter : com.davils.kore.core.arguments.conversion/Converter<#A> { // com.davils.kore.core.arguments.conversion/ChoiceConverter|null[0]
+    abstract val choices // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices|{}choices[0]
+        abstract fun <get-choices>(): kotlin.collections/List<kotlin/String> // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices.<get-choices>|<get-choices>(){}[0]
+}
+
 abstract interface com.davils.kore.core.architecture.data/DataSource // com.davils.kore.core.architecture.data/DataSource|null[0]
 
 abstract interface com.davils.kore.core.architecture.data/DataTransferObject // com.davils.kore.core.architecture.data/DataTransferObject|null[0]
