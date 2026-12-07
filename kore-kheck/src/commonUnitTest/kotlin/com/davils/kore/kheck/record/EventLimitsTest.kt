@@ -328,7 +328,7 @@ private fun LogFieldsBuilder.abuse(level: Int) {
     val outer = this
     var depth = level
 
-    fun LogFieldsBuilder.deeper() {
+    fun deeper() {
         depth += 1
         if (depth < ABUSING_GROUPS) {
             outer.group("g$depth") { deeper() }

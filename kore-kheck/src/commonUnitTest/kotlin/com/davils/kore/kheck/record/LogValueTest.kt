@@ -163,7 +163,7 @@ class LogValueTest : FunSpec({
         }
 
         test("keep the order of named values and cannot be changed through a cast") {
-            val source = linkedMapOf<String, LogValue>("z" to LogValue.Null, "a" to LogValue.Secret)
+            val source = linkedMapOf("z" to LogValue.Null, "a" to LogValue.Secret)
             val entries = LogValue.Entries(source)
             source.clear()
 
