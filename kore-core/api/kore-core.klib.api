@@ -234,11 +234,6 @@ abstract interface <#A: com.davils.kore.core.architecture.domain/DomainModel, #B
 
 abstract interface <#A: com.davils.kore.core.architecture.domain/DomainModel> com.davils.kore.core.architecture.data/Repository // com.davils.kore.core.architecture.data/Repository|null[0]
 
-abstract interface <#A: out kotlin/Any?> com.davils.kore.core.arguments.conversion/ChoiceConverter : com.davils.kore.core.arguments.conversion/Converter<#A> { // com.davils.kore.core.arguments.conversion/ChoiceConverter|null[0]
-    abstract val choices // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices|{}choices[0]
-        abstract fun <get-choices>(): kotlin.collections/List<kotlin/String> // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices.<get-choices>|<get-choices>(){}[0]
-}
-
 abstract interface com.davils.kore.core.architecture.data/DataSource // com.davils.kore.core.architecture.data/DataSource|null[0]
 
 abstract interface com.davils.kore.core.architecture.data/DataTransferObject // com.davils.kore.core.architecture.data/DataTransferObject|null[0]
@@ -287,6 +282,11 @@ sealed interface <#A: out kotlin/Any?, #B: out kotlin/Any?> com.davils.kore.core
         final fun hashCode(): kotlin/Int // com.davils.kore.core.outcome/Outcome.Success.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kore.core.outcome/Outcome.Success.toString|toString(){}[0]
     }
+}
+
+sealed interface <#A: out kotlin/Any?> com.davils.kore.core.arguments.conversion/ChoiceConverter : com.davils.kore.core.arguments.conversion/Converter<#A> { // com.davils.kore.core.arguments.conversion/ChoiceConverter|null[0]
+    abstract val choices // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices|{}choices[0]
+        abstract fun <get-choices>(): kotlin.collections/List<kotlin/String> // com.davils.kore.core.arguments.conversion/ChoiceConverter.choices.<get-choices>|<get-choices>(){}[0]
 }
 
 sealed interface com.davils.kore.core.arguments.report/ValueOrigin { // com.davils.kore.core.arguments.report/ValueOrigin|null[0]

@@ -21,12 +21,13 @@ package com.davils.kore.core.arguments.conversion
  *
  * [Converters.choice] and [Converters.enum] return a converter of this kind, although their declared type stays
  * [Converter]. A converter that [Converters.custom] wraps around one is no longer a choice converter, so a caller that
- * needs the values checks for this type and never relies on a stale list.
+ * needs the values checks for this type and never relies on a stale list. The interface is sealed: only kore implements
+ * it, so what [choices] promises holds for every instance.
  *
  * @param T the type of the values this converter returns.
  * @since 3.3.0
  */
-public interface ChoiceConverter<out T> : Converter<T> {
+public sealed interface ChoiceConverter<out T> : Converter<T> {
     /**
      * The values this converter reads, as they were declared and in the order of their declaration, as a list that no
      * caller can change.

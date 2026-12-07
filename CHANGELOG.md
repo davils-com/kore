@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **A choice converter names the values it reads.** The new `ChoiceConverter` in
+- **A choice converter names the values it reads.** The new sealed `ChoiceConverter` in
   `com.davils.kore.core.arguments.conversion` extends `Converter` with `choices`, the allowed values as they were
   declared, in their order and as a list no caller can change. The converters of `Converters.choice` and
   `Converters.enum` implement it, so a caller can offer the values, such as in a selection or in a hint for a refused
