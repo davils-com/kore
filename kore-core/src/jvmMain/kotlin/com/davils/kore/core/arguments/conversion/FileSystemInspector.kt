@@ -40,16 +40,16 @@ internal object FileSystemInspector : PathInspector {
 
     override fun realPath(path: Path): Path? = try {
         path.toRealPath()
-    } catch (expected: IOException) {
+    } catch (_: IOException) {
         null
     }
 
     override fun isLink(path: Path): Boolean = try {
         val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
         attributes.isSymbolicLink || attributes.isOther
-    } catch (expected: NoSuchFileException) {
+    } catch (_: NoSuchFileException) {
         false
-    } catch (expectedDenial: IOException) {
+    } catch (_: IOException) {
         true
     }
 }

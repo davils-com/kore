@@ -62,6 +62,6 @@ private fun demandedIn(requirements: Set<PathRequirement>): List<PathRequirement
 
 private fun parsed(raw: String): Path = try {
     Path.of(raw)
-} catch (expected: InvalidPathException) {
+} catch (_: InvalidPathException) {
     throw ConversionException(INVALID_PATH_REASON)
 }

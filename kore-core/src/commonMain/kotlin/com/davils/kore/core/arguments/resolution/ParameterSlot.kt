@@ -32,9 +32,9 @@ internal class ParameterSlot<V> {
     fun value(): V = current().value
 
     fun describe(isSensitive: Boolean): String {
-        val current = current()
-        val rendered = displayedValue(current.value, isSensitive)
-        val origin = current.origin ?: return rendered
+        val (value, origin) = current()
+        val rendered = displayedValue(value, isSensitive)
+        if (origin == null) return rendered
         return "$rendered ${originSuffix(origin)}"
     }
 
