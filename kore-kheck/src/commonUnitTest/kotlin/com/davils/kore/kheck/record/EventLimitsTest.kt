@@ -51,6 +51,61 @@ private const val FIELD: String = "v"
 private const val MESSAGE: String = "m"
 private val QUICKLY = 10.seconds
 
+private fun nestedGroups(levels: Int): LogEvent {
+    val builder = LogEventBuilder()
+    var runs = 0
+
+    fun LogFieldsBuilder.nest(level: Int) {
+        runs += 1
+        if (level < levels) group(FIELD) { nest(level + 1) }
+    }
+    builder.nest(level = 0)
+    runs shouldBeLessThanOrEqual Limits.MAX_DEPTH + 1
+    return builder.build(MESSAGE)
+}
+
+private fun mixed(levels: Int): LogValue {
+    var value: LogValue = LogValue.Null
+    repeat(levels) { level ->
+        val inner = value
+        value = LogValue.Entries(mapOf(FIELD to inner))
+        if (level % 2 == 0) value = LogValue.Items(listOf(inner))
+    }
+    return value
+}
+
+private fun runsOfRefusedGroups(builder: LogFieldsBuilder): Int {
+    var runs = 0
+    val wide: LogFieldsBuilder.() -> Unit = {
+        runs += 1
+        repeat(Limits.MAX_FIELDS + 44) { index -> field("f$index", index) }
+    }
+
+    builder.group("n".repeat(Limits.MAX_NAME_LENGTH + 1), wide)
+    repeat(Limits.MAX_FIELDS) { index -> builder.field("x$index", index) }
+    builder.group("late", wide)
+    return runs
+}
+
+private fun runsOfLateGroup(builder: LogFieldsBuilder): Int {
+    var runs = 0
+    builder.group("late") {
+        runs += 1
+        field(name = "a", value = 1)
+        field(name = "b", value = 2)
+    }
+    return runs
+}
+
+private fun runsOfInnerGroup(builder: LogFieldsBuilder): Int {
+    var runs = 0
+    builder.group("outer") {
+        field("all", sharedItems(2))
+        group("inner") { runs += 1 }
+    }
+    return runs
+}
+
 class EventLimitsTest : FunSpec({
     context("a value whose parts are shared") {
         listOf(SHALLOW_SHARING, DEEP_SHARING).forEach { levels ->
@@ -190,21 +245,8 @@ class EventLimitsTest : FunSpec({
         }
 
         test("keeps a group at the deepest depth and cuts one deeper, without running its block") {
-            fun groups(levels: Int): LogEvent {
-                val builder = LogEventBuilder()
-                var runs = 0
-
-                fun LogFieldsBuilder.nest(level: Int) {
-                    runs += 1
-                    if (level < levels) group(FIELD) { nest(level + 1) }
-                }
-                builder.nest(level = 0)
-                runs shouldBeLessThanOrEqual Limits.MAX_DEPTH + 1
-                return builder.build(MESSAGE)
-            }
-
-            val kept = groups(Limits.MAX_DEPTH)
-            val cut = groups(Limits.MAX_DEPTH + 1)
+            val kept = nestedGroups(Limits.MAX_DEPTH)
+            val cut = nestedGroups(Limits.MAX_DEPTH + 1)
             val keptValue = kept.fields.getValue(FIELD)
             val cutValue = cut.fields.getValue(FIELD)
 
@@ -215,16 +257,6 @@ class EventLimitsTest : FunSpec({
         }
 
         test("counts lists and groups mixed alike") {
-            fun mixed(levels: Int): LogValue {
-                var value: LogValue = LogValue.Null
-                repeat(levels) { level ->
-                    val inner = value
-                    value = LogValue.Entries(mapOf(FIELD to inner))
-                    if (level % 2 == 0) value = LogValue.Items(listOf(inner))
-                }
-                return value
-            }
-
             LogEvent(MESSAGE, fields = mapOf(FIELD to mixed(Limits.MAX_DEPTH))).omitted shouldBe 0
             LogEvent(MESSAGE, fields = mapOf(FIELD to mixed(Limits.MAX_DEPTH + 1))).omitted shouldBe 1
         }
@@ -265,15 +297,7 @@ class EventLimitsTest : FunSpec({
     context("a group that cannot be added") {
         test("counts one and never runs its block, whatever the block would add") {
             val builder = LogFieldsBuilder()
-            var runs = 0
-            val wide: LogFieldsBuilder.() -> Unit = {
-                runs += 1
-                repeat(Limits.MAX_FIELDS + 44) { index -> field("f$index", index) }
-            }
-
-            builder.group("n".repeat(Limits.MAX_NAME_LENGTH + 1), wide)
-            repeat(Limits.MAX_FIELDS) { index -> builder.field("x$index", index) }
-            builder.group("late", wide)
+            val runs = runsOfRefusedGroups(builder)
 
             builder.omitted shouldBe 2
             runs shouldBe 0
@@ -283,12 +307,7 @@ class EventLimitsTest : FunSpec({
             val builder = LogFieldsBuilder()
             builder.field("all", sharedItems(2))
             val before = builder.omitted
-            var runs = 0
-            builder.group("late") {
-                runs += 1
-                field(name = "a", value = 1)
-                field(name = "b", value = 2)
-            }
+            val runs = runsOfLateGroup(builder)
 
             runs shouldBe 1
             builder.collected().getValue("late") shouldBe LogValue.Entries(emptyMap())
@@ -297,11 +316,7 @@ class EventLimitsTest : FunSpec({
 
         test("counts one when the total of values is used up, without running its block") {
             val builder = LogFieldsBuilder()
-            var runs = 0
-            builder.group("outer") {
-                field("all", sharedItems(2))
-                group("inner") { runs += 1 }
-            }
+            val runs = runsOfInnerGroup(builder)
 
             runs shouldBe 0
             (builder.collected().getValue("outer") as LogValue.Entries).values.keys shouldBe setOf("all")

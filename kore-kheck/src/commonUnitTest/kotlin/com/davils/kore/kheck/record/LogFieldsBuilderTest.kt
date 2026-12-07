@@ -35,6 +35,12 @@ private const val LOST_ITEMS: Int = 3
 private const val LOST_ENTRIES: Int = 2
 private const val LOST_FIELDS: Int = 3
 
+private fun runsGroup(builder: LogFieldsBuilder, name: String): Boolean {
+    var isRun = false
+    builder.group(name) { isRun = true }
+    return isRun
+}
+
 @OptIn(DavilsInternal::class)
 class LogFieldsBuilderTest : FunSpec({
     context("fields") {
@@ -83,10 +89,9 @@ class LogFieldsBuilderTest : FunSpec({
 
         test("keep the first value of a repeated name and count the later one once, without its value") {
             val builder = LogFieldsBuilder()
-            var isRun = false
             builder.field(name = "name", value = "first")
             builder.field(name = "name", value = LogValue.Items(List(Limits.MAX_ITEMS * 2) { LogValue.Null }))
-            builder.group("name") { isRun = true }
+            val isRun = runsGroup(builder, "name")
             builder.collected() shouldBe mapOf("name" to LogValue.Text("first"))
             builder.omitted shouldBe 2
             isRun shouldBe false
