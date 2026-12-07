@@ -41,8 +41,8 @@ internal fun isDocumented(type: KClass<out Annotation>): Boolean =
 
 internal fun invisibleAnnotationsOf(type: KClass<out Annotation>): List<InvisibleAnnotation> {
     val model = ClassFile.of().parse(classBytesOf(type))
-    val attribute = model.findAttribute(Attributes.runtimeInvisibleAnnotations())
-    val annotations = attribute.getOrNull()?.annotations() ?: emptyList()
+    val attribute = model.findAttribute(Attributes.runtimeInvisibleAnnotations()).getOrNull()
+    val annotations = attribute?.annotations().orEmpty()
     return annotations.map(::invisibleAnnotationOf)
 }
 
