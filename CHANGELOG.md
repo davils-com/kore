@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.3.0 - 2026-12-07
+
+### Added
+
+- **A choice converter names the values it reads.** The new `ChoiceConverter` in
+  `com.davils.kore.core.arguments.conversion` extends `Converter` with `choices`, the allowed values as they were
+  declared, in their order and as a list no caller can change. The converters of `Converters.choice` and
+  `Converters.enum` implement it, so a caller can offer the values, such as in a selection or in a hint for a refused
+  value; their declared return type stays `Converter`, so no caller has to change. A converter that `Converters.custom`
+  wraps around one is not a `ChoiceConverter`, so a caller never offers a list that no longer applies.
+
 ## 3.2.0 - 2026-12-05
 
 ### Added
