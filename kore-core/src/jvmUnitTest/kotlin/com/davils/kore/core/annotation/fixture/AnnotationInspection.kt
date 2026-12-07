@@ -20,6 +20,7 @@ import java.lang.classfile.AnnotationElement
 import java.lang.classfile.AnnotationValue
 import java.lang.classfile.Attributes
 import java.lang.classfile.ClassFile
+import kotlin.jvm.optionals.getOrNull
 import kotlin.reflect.KClass
 import java.lang.classfile.Annotation as ClassFileAnnotation
 
@@ -41,7 +42,7 @@ internal fun isDocumented(type: KClass<out Annotation>): Boolean =
 internal fun invisibleAnnotationsOf(type: KClass<out Annotation>): List<InvisibleAnnotation> {
     val model = ClassFile.of().parse(classBytesOf(type))
     val attribute = model.findAttribute(Attributes.runtimeInvisibleAnnotations())
-    val annotations = attribute.map { it.annotations() }.orElse(emptyList())
+    val annotations = attribute.getOrNull()?.annotations() ?: emptyList()
     return annotations.map(::invisibleAnnotationOf)
 }
 

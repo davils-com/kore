@@ -18,4 +18,4 @@ package com.davils.kore.core.concurrency.fixture
 
 import kotlin.coroutines.cancellation.CancellationException
 
-internal class SharedCancellation(val reason: String) : CancellationException(reason)
+internal class SharedCancellation(reason: String) : CancellationException(reason)

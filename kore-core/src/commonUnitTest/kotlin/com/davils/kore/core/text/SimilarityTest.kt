@@ -34,7 +34,7 @@ private const val PORT: String = "port"
 private const val PORTS: String = "ports"
 private const val SORT: String = "sort"
 
-private val loneHighSurrogate: String = Char(0xD800).toString()
+private const val LONE_HIGH_SURROGATE: String = Char(0xD800).toString()
 private val longestMeasurable: String = "a".repeat(Limits.MAX_EDIT_DISTANCE_LENGTH)
 private val longestSuggestible: String = "a".repeat(Limits.MAX_SUGGESTION_TOKEN_LENGTH)
 
@@ -63,7 +63,7 @@ class SimilarityTest : FunSpec({
         }
 
         test("counts a lone surrogate as a character of its own") {
-            editDistance(left = "a$loneHighSurrogate", right = "a", limit = GENEROUS) shouldBe 1
+            editDistance(left = "a$LONE_HIGH_SURROGATE", right = "a", limit = GENEROUS) shouldBe 1
         }
 
         test("compares case exactly") {
