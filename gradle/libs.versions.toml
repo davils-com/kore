@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-kreate = "5.8.0"
+kreate = "5.8.1"
 coroutines = "1.11.0"
 atomicfu = "0.32.1"
 serialization = "1.13.0"
@@ -10,6 +10,8 @@ serialization = "1.13.0"
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.67.0"
 
 [libraries]
 # coroutines
