@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Kore is built with Kotlin 2.5.0, Kreate 5.7.2 and the pipeline of kotlin-workflow 1.2.3.** Every module is
-  compiled with language and API version 2.5, which the progressive mode requires of the newest compiler, so a
-  consumer needs a Kotlin compiler that reads the metadata of Kotlin 2.5. The Wasm tests run on Node.js 24.22.1, the
-  version Kotlin 2.5.0 brings, verified against the signed `SHASUMS256.txt` of Node.js for every platform. The release
-  ships with kotlinx-coroutines 1.11.0 and, in `kore-serialization`, kotlinx-serialization 1.13.0; it depends on no
-  other Davils library.
+- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.7.2 and the pipeline of
+  kotlin-workflow 1.2.3.** The progressive mode requires the language of the newest compiler. The API stays at 2.4,
+  because kore runs on the class path of Gradle 9.9, which embeds the standard library 2.4.21, and because only the
+  fallback of an exhaustive `when` at API 2.4 is filtered by the coverage engine. The Wasm
+  tests run on Node.js 24.22.1, the version Kotlin 2.5.0 brings, verified against the signed `SHASUMS256.txt` of
+  Node.js for every platform. The release ships with kotlinx-coroutines 1.11.0 and, in `kore-serialization`,
+  kotlinx-serialization 1.13.0; it depends on no other Davils library.
 - **Kore takes part in the local development of Kreate.** Both settings files apply the settings plugin of Kreate and
   hand its local repository to the `exclusiveContent` of `com.davils`, so a build that `kreateLocalPublish` installed
   replaces a released one while local mode is on. `gradle/verification-metadata.xml` admits such builds by the one
