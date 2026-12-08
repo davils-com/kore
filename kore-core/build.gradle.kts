@@ -27,3 +27,7 @@ kreate {
 dependencies {
     commonMainApi(libs.kotlinx.coroutines.core)
 }
+
+configurations.matching { configuration -> configuration.name == "nativeMainImplementation" }.configureEach {
+    dependencies.addLater(libs.kotlinx.atomicfu)
+}

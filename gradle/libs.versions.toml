@@ -1,7 +1,8 @@
 [versions]
 kotlin = "2.5.0"
-kreate = "5.7.2"
+kreate = "5.8.0"
 coroutines = "1.11.0"
+atomicfu = "0.32.1"
 serialization = "1.13.0"
 
 # classpath patches to fix vulnerabilities
@@ -13,6 +14,9 @@ tooling-bouncycastle = "1.87"
 [libraries]
 # coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+# atomics and locks
+kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
 # serialization
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }

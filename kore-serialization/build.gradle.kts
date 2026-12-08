@@ -29,7 +29,7 @@ dependencies {
     commonMainApi(libs.kotlinx.serialization.core)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation", "nativeTestImplementation")
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.addLater(libs.kotlinx.serialization.json)
