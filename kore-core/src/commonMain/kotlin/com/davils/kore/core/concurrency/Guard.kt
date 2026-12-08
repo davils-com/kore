@@ -22,7 +22,8 @@ import com.davils.kore.core.annotation.DavilsInternal
  * A mutual exclusion for short, non-suspending critical sections over state shared between threads, such as the
  * counters and maps of a registry.
  *
- * On the JVM a guard is a reentrant lock; on Wasm, which runs a single thread, it runs the block directly. The block
+ * On the JVM and on the native targets a guard is a reentrant lock; on Wasm, which runs a single thread, it runs the
+ * block directly. The block
  * must never suspend, block on I/O or call foreign code, because every other caller waits for it. A guard comes from
  * [guard].
  *

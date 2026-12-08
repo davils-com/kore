@@ -24,8 +24,8 @@ import com.davils.kore.core.identity.internal.MonotonicUuidV7Generator
  * mints strictly greater than the one before.
  *
  * Each identifier carries the millisecond the system clock reads, a 12-bit counter in the `rand_a` field of RFC 9562
- * and 62 bits of the secure random generator of the platform, `java.security.SecureRandom` on the JVM and
- * `crypto.getRandomValues` on Wasm, in the `rand_b` field. In every new millisecond the counter starts at a
+ * and 62 bits of the secure random generator of the platform, [com.davils.kore.core.random.SecureEntropy], in the
+ * `rand_b` field. In every new millisecond the counter starts at a
  * random value below 2048. While the clock stays in the same millisecond, goes backwards or reads a moment before
  * 1970, the counter counts on from the last identifier, and when it overflows it carries into the timestamp, so an
  * identifier is never smaller than the one minted before it. A burst of more than 2048 identifiers in one millisecond

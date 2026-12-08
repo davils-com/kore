@@ -19,8 +19,9 @@ package com.davils.kore.core.random
 import com.davils.kore.core.random.internal.platformEntropy
 
 /**
- * The cryptographically secure random generator of the platform: `java.security.SecureRandom` on the JVM and
- * `crypto.getRandomValues` on Wasm, in the browser and under Node.js.
+ * The cryptographically secure random generator of the platform: `java.security.SecureRandom` on the JVM,
+ * `crypto.getRandomValues` on Wasm, in the browser and under Node.js, and on the native targets the generator behind
+ * `kotlin.uuid.Uuid.random`, which reads the random source of the operating system.
  *
  * It is the default [Entropy] of every Davils library. It holds no state a caller can change, never reseeds from a
  * value a caller gives it and is safe for any number of threads. The bits it returns are fit for keys, tokens and
