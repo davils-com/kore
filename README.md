@@ -1,7 +1,7 @@
 # Kore
 
-Kore is the foundation library of Davils: small, strict building blocks for Kotlin on the JVM and on WebAssembly
-(`wasmJs`) that are safe to feed with untrusted input. It is published under the [Apache License 2.0](LICENSE).
+Kore is the foundation library of Davils: small, strict building blocks for Kotlin on the JVM, on WebAssembly
+(`wasmJs`) and on Kotlin/Native that are safe to feed with untrusted input. It is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
@@ -10,16 +10,18 @@ Kore is the foundation library of Davils: small, strict building blocks for Kotl
 | `kore-serialization` | `com.davils:kore-serialization` | Serializers of kotlinx-serialization for durations, data sizes, versions, UUIDs and violation codes, and `TextSerializer` for identifiers of your own |
 | `kore-kheck` | `com.davils:kore-kheck` | The logging API of the Davils libraries: `Logger`, levels, hierarchical names and typed events, fields, markers and values, bounded and escaped; kheck implements it |
 
-Kore is a Kotlin Multiplatform library for two targets, `jvm` and `wasmJs`, and is written for Kotlin 2.4 or newer.
+Kore is a Kotlin Multiplatform library for the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`, and
+is written for Kotlin 2.4 or newer.
 Besides the Kotlin standard library (2.4.21 or newer) `kore-core` has a single runtime dependency,
 `kotlinx-coroutines-core`; `kore-serialization` adds `kotlinx-serialization-core`, and `kore-kheck` needs nothing
 but `kore-core`.
 On the JVM it requires JDK 25, and `kore-core` is a named Java module, `com.davils.kore.core`. On Wasm it is tested
-under Node.js and runs in the browser as well.
+under Node.js and runs in the browser as well. The native targets cover Linux on x86_64, macOS on Apple silicon and
+Windows on x86_64; on the native targets `kore-core` also depends on `atomicfu` of kotlinx, for its reentrant lock.
 
 A few parts exist on the JVM only, because they are built on the JDK: the converters `Converters.path`,
 `Converters.file` and `Converters.uri`, the conversion between `Uuid` and `java.util.UUID`, `blocking`,
-`NativeLibrary` and `HostPlatform`. Everything else is common code and behaves the same on both targets.
+`NativeLibrary` and `HostPlatform`. Everything else is common code and behaves the same on every target.
 
 ## Installation
 
@@ -42,16 +44,17 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.davils:kore-core:3.2.1")
-    implementation("com.davils:kore-serialization:3.2.1")   // only if you use kotlinx-serialization
-    implementation("com.davils:kore-kheck:3.2.1")           // only if your library logs
-    testImplementation("com.davils:kore-testing:3.2.1")
+    implementation("com.davils:kore-core:3.3.0")
+    implementation("com.davils:kore-serialization:3.3.0")   // only if you use kotlinx-serialization
+    implementation("com.davils:kore-kheck:3.3.0")           // only if your library logs
+    testImplementation("com.davils:kore-testing:3.3.0")
 }
 ```
 
-Gradle picks the JVM or the Wasm variant from these coordinates. A Maven build names the JVM artifacts directly, from
+Gradle picks the variant of the target from these coordinates. A Maven build names the JVM artifacts directly, from
 2.0.0 on `com.davils:kore-core-jvm` and `com.davils:kore-testing-jvm`, from 2.1.1 on
-`com.davils:kore-serialization-jvm` and from 3.2.0 on `com.davils:kore-kheck-jvm`.
+`com.davils:kore-serialization-jvm` and from 3.2.0 on `com.davils:kore-kheck-jvm`. The klibs of the native targets
+are published from 3.3.0 on as `-linuxx64`, `-macosarm64` and `-mingwx64`, such as `com.davils:kore-core-linuxx64`.
 
 Snapshots of the `develop` branch are in `https://repo.davils.com/snapshots`. They are neither signed nor attested
 and not meant for production.

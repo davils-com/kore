@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Binding rules for every agent and every person working in this repository. Kore is the foundation library of
-Davils: small, strict building blocks for Kotlin on the JVM and on WebAssembly (`wasmJs`) that other Davils libraries
-and applications build on.
+Davils: small, strict building blocks for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native that other
+Davils libraries and applications build on.
 It is published under the Apache License 2.0 and is built to the standard it is used for, with security first.
 
 ## Repository
@@ -21,16 +21,27 @@ packages with public API; every other module names it as `Automatic-Module-Name`
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`. The Wasm tests run under Node.js;
-the published klib runs in the browser as well.
+Every module is a Kotlin Multiplatform library with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, all declared in `kore.platform`. The Wasm tests run under Node.js; the published klib runs in the browser as
+well. Every host compiles the klibs of all three native targets, but the tests of a native target run only on a host
+of its operating system. The Kotlin/Native toolchain is resolved, verified and installed by Kreate through
+`kreateSettings.nativeToolchainRepository`; the compiler never downloads anything itself.
 
 - Code lives in `src/commonMain/kotlin` unless it needs the JVM. What only the JVM can offer, such as files, paths,
   URIs, threads, native libraries and the types of the JDK, lives in `src/jvmMain/kotlin`; a member of a common class
   that needs a JDK type becomes an extension function there.
-- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and
-  `<Role>.wasmJs.kt`. Kore declares no `expect` or `actual` class: they are a Beta language feature.
+- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
+  `<Role>.wasmJs.kt` and `<Role>.native.kt` in `src/nativeMain/kotlin`. What differs between the operating systems
+  hides behind an `internal expect fun` in `<Role>.native.kt` with its `actual` in `<Role>.linux.kt`,
+  `<Role>.macos.kt` and `<Role>.mingw.kt` of `src/linuxMain`, `src/macosMain` and `src/mingwMain`. Kore declares no
+  `expect` or `actual` class: they are a Beta language feature.
 - JavaScript interop is written with `js("...")` in `src/wasmJsMain/kotlin` only, behind a file-level
-  `@file:OptIn(ExperimentalWasmJsInterop::class)`.
+  `@file:OptIn(ExperimentalWasmJsInterop::class)`. C interop uses only the platform libraries of Kotlin/Native, never a
+  `cinterop` definition of its own, in the source sets of an operating system only, behind a file-level
+  `@file:OptIn(ExperimentalForeignApi::class)`.
+- Native code has no Unicode categories of its own, so `SafeDisplay` and `kore-testing` read them from ranges of code
+  points generated from the JDK the build runs on. A test on the JVM compares the ranges with `Character.getType` for
+  every code point and fails when a new JDK brings a new version of Unicode; the ranges are then generated anew.
 
 ## Verify
 
@@ -132,7 +143,8 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
   its package, for example `com.davils.kore.core.text.internal`, and `module-info.java` never exports an `internal`
   package.
 - **Secure randomness only.** No `java.util.Random`, `kotlin.random.Random` or `ThreadLocalRandom`. Random bits come
-  from `SecureEntropy` of `com.davils.kore.core.random`: `SecureRandom` on the JVM, `crypto.getRandomValues` on Wasm.
+  from `SecureEntropy` of `com.davils.kore.core.random`: `SecureRandom` on the JVM, `crypto.getRandomValues` on Wasm
+  and `kotlin.uuid.Uuid.random` on the native targets.
   Every Davils library draws its random bits from it, or from an `Entropy` a test passes, never from a copy of its own.
 - **Every sink has an injection test.** A renderer is tested with the `hostileText` fixture and
   `shouldBeSafeToShow`; a sensitive value has a property test that it appears nowhere.
@@ -141,7 +153,7 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
 
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library; fakes come from `kore-testing` or a `fixture`.
 - One `context` per behaviour or function; test names read as sentences.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test,
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in the package of the code they test,
   even when that package holds a single test. A test that needs the JVM, through reflection, threads, files, Java
   serialization or a JDK type, lives in `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can. A fixture lives in the `fixture` folder of the only subpackage that uses it, or in the shared `fixture` folder
   of the area; a `fixture` folder holds at least two files, so a lone fixture lives next to the tests that use it.
