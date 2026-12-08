@@ -42,6 +42,24 @@ kreate {
             expires = "2027-05-16"
         }
 
+        ignore("CVE-2026-118259") {
+            reason = "Only the Swift export tool that the Kotlin plugin keeps for macosArm64 carries this " +
+                "OpenTelemetry API; Kore exports nothing to Swift, so the tool never runs, and the tracestate " +
+                "parser is never reached. " +
+                "Kreate 5.8.0 cannot raise that class path yet."
+            module = "io.opentelemetry:opentelemetry-api"
+            expires = "2027-03-08"
+        }
+
+        ignore("CVE-2026-45292") {
+            reason = "Only the Swift export tool that the Kotlin plugin keeps for macosArm64 carries this " +
+                "OpenTelemetry API; Kore exports nothing to Swift, so the tool never runs, and no baggage is " +
+                "ever parsed. " +
+                "Kreate 5.8.0 cannot raise that class path yet."
+            module = "io.opentelemetry:opentelemetry-api"
+            expires = "2027-03-08"
+        }
+
         baseline {
             maxSeverity = Severity.LOW
             failOnStale = true
