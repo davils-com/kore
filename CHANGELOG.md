@@ -5,11 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 3.2.1 - 2026-12-07
+## 3.3.0 - 2026-12-08
+
+### Added
+
+- **Kore runs on Kotlin/Native.** Every module is published for `linuxX64`, `macosArm64` and `mingwX64` beside `jvm`
+  and `wasmJs`, with the same API and behaviour as on the other targets. `processEnvironment`, `processVariable` and
+  `processVariableNames` read the environment of the operating system, `environ` and `getenv` on Linux and macOS and
+  the UTF-16 functions of Windows, so names and values outside ASCII arrive intact there. `SecureEntropy` draws from
+  the generator behind `kotlin.uuid.Uuid.random`, which reads the random source of the operating system. A `guard` is a
+  reentrant lock of atomicfu, which `kore-core` depends on for the native targets only. The Unicode categories that
+  `SafeText` escapes and `kore-testing` calls unsafe come from ranges generated from JDK 25, which a test on the JVM
+  compares with `Character.getType` for every code point. The parts that exist on the JVM only stay there.
+- **The Kotlin/Native toolchain is verified.** Kreate 5.8.0 resolves LLVM, the sysroots, libffi and lldb for all three
+  hosts through the repository of its settings plugin, checks them against `gradle/verification-metadata.xml` and
+  installs them before the compiler runs, which never downloads anything itself.
 
 ### Changed
 
-- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.7.2 and the pipeline of
+- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.0 and the pipeline of
   kotlin-workflow 1.2.3.** The progressive mode requires the language of the newest compiler. The API stays at 2.4,
   because kore runs on the class path of Gradle 9.9, which embeds the standard library 2.4.21, and because only the
   fallback of an exhaustive `when` at API 2.4 is filtered by the coverage engine. The Wasm
@@ -24,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   result, unused exceptions are caught without a name, and the exceptions that only the JVM throws from
   `Parameters.load` are named in prose, because the KDoc of common code cannot link them. The tests keep their
   mutable state out of the initializers of their specs, which Kotlin 2.5.0 reports as never written
-  ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)). The API and the behaviour of every module are unchanged
-  from 3.2.0.
+  ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)). The API and the behaviour of the JVM and Wasm targets
+  are unchanged from 3.2.0.
 
 ## 3.2.0 - 2026-12-05
 
