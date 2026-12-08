@@ -76,6 +76,15 @@ release:
       - path: com/davils/kore-core-wasm-js
         artifact: kore-core-wasm-js
         task: ":kore-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kore-core-linuxx64
+        artifact: kore-core-linuxx64
+        task: ":kore-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kore-core-macosarm64
+        artifact: kore-core-macosarm64
+        task: ":kore-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kore-core-mingwx64
+        artifact: kore-core-mingwx64
+        task: ":kore-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kore-core
         artifact: kore-core
         task: ":kore-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -85,6 +94,15 @@ release:
       - path: com/davils/kore-testing-wasm-js
         artifact: kore-testing-wasm-js
         task: ":kore-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kore-testing-linuxx64
+        artifact: kore-testing-linuxx64
+        task: ":kore-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kore-testing-macosarm64
+        artifact: kore-testing-macosarm64
+        task: ":kore-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kore-testing-mingwx64
+        artifact: kore-testing-mingwx64
+        task: ":kore-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kore-testing
         artifact: kore-testing
         task: ":kore-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -94,6 +112,15 @@ release:
       - path: com/davils/kore-serialization-wasm-js
         artifact: kore-serialization-wasm-js
         task: ":kore-serialization:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kore-serialization-linuxx64
+        artifact: kore-serialization-linuxx64
+        task: ":kore-serialization:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kore-serialization-macosarm64
+        artifact: kore-serialization-macosarm64
+        task: ":kore-serialization:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kore-serialization-mingwx64
+        artifact: kore-serialization-mingwx64
+        task: ":kore-serialization:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kore-serialization
         artifact: kore-serialization
         task: ":kore-serialization:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -103,6 +130,15 @@ release:
       - path: com/davils/kore-kheck-wasm-js
         artifact: kore-kheck-wasm-js
         task: ":kore-kheck:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kore-kheck-linuxx64
+        artifact: kore-kheck-linuxx64
+        task: ":kore-kheck:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kore-kheck-macosarm64
+        artifact: kore-kheck-macosarm64
+        task: ":kore-kheck:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kore-kheck-mingwx64
+        artifact: kore-kheck-mingwx64
+        task: ":kore-kheck:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kore-kheck
         artifact: kore-kheck
         task: ":kore-kheck:publishKotlinMultiplatformPublicationToDavilsRepository"
