@@ -23,19 +23,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Converters.enum` implement it, so a caller can offer the values, such as in a selection or in a hint for a refused
   value; their declared return type stays `Converter`, so no caller has to change. A converter that `Converters.custom`
   wraps around one is not a `ChoiceConverter`, so a caller never offers a list that no longer applies.
-- **The Kotlin/Native toolchain is verified.** Kreate 5.8.0 resolves LLVM, the sysroots, libffi and lldb for all three
+- **The Kotlin/Native toolchain is verified.** Kreate 5.8.1 resolves LLVM, the sysroots, libffi and lldb for all three
   hosts through the repository of its settings plugin, checks them against `gradle/verification-metadata.xml` and
-  installs them before the compiler runs, which never downloads anything itself.
+  installs them before the compiler runs, which never downloads anything itself. The Kotest specs of
+  `commonUnitTest` run on the native target of the host, and a native test run that ran no test fails.
 
 ### Changed
 
-- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.0 and the pipeline of
+- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.1 and the pipeline of
   kotlin-workflow 1.2.3.** The progressive mode requires the language of the newest compiler. The API stays at 2.4,
   because kore runs on the class path of Gradle 9.9, which embeds the standard library 2.4.21, and because only the
   fallback of an exhaustive `when` at API 2.4 is filtered by the coverage engine. The Wasm
   tests run on Node.js 24.22.1, the version Kotlin 2.5.0 brings, verified against the signed `SHASUMS256.txt` of
   Node.js for every platform. The release ships with kotlinx-coroutines 1.11.0 and, in `kore-serialization`,
-  kotlinx-serialization 1.13.0; it depends on no other Davils library.
+  kotlinx-serialization 1.13.0; it depends on no other Davils library. A floor lifts the OpenTelemetry API that the
+  Swift export tool of `macosArm64` brings along to 1.67.0.
 - **Kore takes part in the local development of Kreate.** Both settings files apply the settings plugin of Kreate and
   hand its local repository to the `exclusiveContent` of `com.davils`, so a build that `kreateLocalPublish` installed
   replaces a released one while local mode is on. `gradle/verification-metadata.xml` admits such builds by the one
