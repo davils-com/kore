@@ -170,14 +170,15 @@ public object Converters {
      * refusal lists every allowed value.
      *
      * @param allowed the values to choose from.
-     * @return the converter, whose type name is `choice`.
+     * @return the converter, whose type name is `choice`; it is a [ChoiceConverter] that lists [allowed] in their
+     * order.
      * @throws IllegalArgumentException if [allowed] is empty, or if two of its values differ only in the case of ASCII
      * letters.
      * @since 1.0.0
      */
     public fun choice(vararg allowed: String): Converter<String> {
         val choices = AsciiChoices(allowed.map { value -> value to value })
-        return NamedConverter(typeName = "choice", isCheckingDefaults = true, reading = choices::read)
+        return NamedChoiceConverter(typeName = "choice", isCheckingDefaults = true, options = choices)
     }
 
     /**
@@ -187,7 +188,8 @@ public object Converters {
      * refusal lists the names of every constant.
      *
      * @param E the enum class whose constants are read.
-     * @return the converter, whose type name is the simple name of [E].
+     * @return the converter, whose type name is the simple name of [E]; it is a [ChoiceConverter] that lists the names
+     * of the constants in their order.
      * @throws IllegalArgumentException if [E] has no constants, or if two of its constants differ only in the case of
      * ASCII letters.
      * @since 1.0.0
@@ -214,6 +216,6 @@ public object Converters {
     @PublishedApi
     internal fun <E : Enum<E>> enumConverter(typeName: String, constants: List<E>): Converter<E> {
         val choices = AsciiChoices(constants.map { constant -> constant.name to constant })
-        return NamedConverter(typeName = typeName, reading = choices::read)
+        return NamedChoiceConverter(typeName = typeName, isCheckingDefaults = false, options = choices)
     }
 }

@@ -218,6 +218,10 @@ public abstract interface class com/davils/kore/core/arguments/ValueSource {
 	public abstract fun read (Lcom/davils/kore/core/arguments/ParameterInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class com/davils/kore/core/arguments/conversion/ChoiceConverter : com/davils/kore/core/arguments/conversion/Converter {
+	public abstract fun getChoices ()Ljava/util/List;
+}
+
 public final class com/davils/kore/core/arguments/conversion/ConversionException : java/lang/RuntimeException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

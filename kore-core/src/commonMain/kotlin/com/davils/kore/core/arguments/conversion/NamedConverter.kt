@@ -16,7 +16,7 @@
 
 package com.davils.kore.core.arguments.conversion
 
-internal class NamedConverter<out T>(
+internal open class NamedConverter<out T>(
     override val typeName: String,
     internal val isCheckingDefaults: Boolean = false,
     private val reading: (String) -> T,

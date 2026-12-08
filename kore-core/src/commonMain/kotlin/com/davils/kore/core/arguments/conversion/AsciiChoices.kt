@@ -16,6 +16,7 @@
 
 package com.davils.kore.core.arguments.conversion
 
+import com.davils.kore.core.immutableList
 import com.davils.kore.core.text.asciiLowercase
 import com.davils.kore.core.text.internal.SafeDisplay
 
@@ -26,6 +27,7 @@ internal class AsciiChoices<out T : Any>(choices: List<Pair<String, T>>) {
     private val byFolded: Map<String, T> = buildMap {
         choices.forEach { (name, value) -> put(asciiLowercase(name), value) }
     }
+    val names: List<String> = choices.map { (name, _) -> name }.immutableList()
     private val reason: String = "is not one of ${choices.joinToString(CHOICE_SEPARATOR) { (name, _) -> name }}"
 
     init {
