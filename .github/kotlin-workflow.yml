@@ -20,6 +20,11 @@ version: 1
 gradle:
   args: ["--stacktrace"]
 
+# Kotest runs every Wasm test while it lists them, and the tests at the limits of kore hold texts of 64 Mi
+# characters, which needs more than the 2 GiB of heap Node.js takes on the macOS runner.
+env:
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
 check:
   tasks: [check]
   reproducible:
