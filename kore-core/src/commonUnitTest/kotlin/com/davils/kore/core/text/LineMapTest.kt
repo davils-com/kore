@@ -130,7 +130,8 @@ class LineMapTest : FunSpec({
         }
 
         test("refuses a text whose length reports less than its content once it has taken the snapshot") {
-            val liar = UnderReportedText("x".repeat(Limits.MAX_LINE_MAP_LENGTH + 1))
+            val content = CharArray(Limits.MAX_LINE_MAP_LENGTH + 1) { 'x' }
+            val liar = UnderReportedText(content.concatToString())
 
             val refusal = shouldThrow<IllegalArgumentException> { LineMap.of(liar) }
 
