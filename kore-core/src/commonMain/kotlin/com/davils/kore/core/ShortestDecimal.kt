@@ -20,9 +20,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.math.absoluteValue
 
 private const val HASH_FACTOR: Int = 31
-private const val DECIMAL_RADIX: Int = 10
 private const val HALF_DIGIT: Int = 5
-private const val TWO_DIGITS: Int = 2
 private const val ZERO: String = "0"
 
 /**
@@ -153,28 +151,33 @@ public class ShortestDecimal private constructor(
         }
 
         private fun shortenedOf(written: ShortestDecimal, magnitude: Double): ShortestDecimal {
-            if (written.digits.length != TWO_DIGITS) return written
-            val twoDigits = written.digits.toInt()
-            val lower = twoDigits / DECIMAL_RADIX
-            val upper = lower + 1
-            val isUpperNearer = twoDigits % DECIMAL_RADIX >= HALF_DIGIT
-            val nearer = oneDigit(written, upper.takeIf { isUpperNearer } ?: lower)
-            val farther = oneDigit(written, lower.takeIf { isUpperNearer } ?: upper)
-            return listOf(nearer, farther).firstOrNull { candidate -> isValueOf(candidate, magnitude) } ?: written
+            val shorterLengths = written.digits.length - 1 downTo 1
+            val candidates = shorterLengths.asSequence().map { length -> roundedTo(written, length, magnitude) }
+            return candidates.takeWhile { candidate -> candidate != null }.lastOrNull() ?: written
         }
 
-        private fun oneDigit(written: ShortestDecimal, digit: Int): ShortestDecimal {
-            val isCarry = digit == DECIMAL_RADIX
-            val carry = 1.takeIf { isCarry } ?: 0
-            val shown = 1.takeIf { isCarry } ?: digit
+        private fun roundedTo(written: ShortestDecimal, length: Int, magnitude: Double): ShortestDecimal? {
+            val lower = written.digits.take(length).toLong()
+            val upper = lower + 1
+            val isUpperNearer = written.digits[length].digitToInt() >= HALF_DIGIT
+            val nearer = withDigits(written, upper.takeIf { isUpperNearer } ?: lower, length)
+            val farther = withDigits(written, lower.takeIf { isUpperNearer } ?: upper, length)
+            return listOf(nearer, farther).firstOrNull { candidate -> isValueOf(candidate, magnitude) }
+        }
+
+        private fun withDigits(written: ShortestDecimal, kept: Long, length: Int): ShortestDecimal {
+            val text = kept.toString()
+            val carry = text.length - length
             return ShortestDecimal(
                 isNegative = written.isNegative,
-                digits = shown.toString(),
+                digits = text.trimEnd('0'),
                 exponent = written.exponent + carry,
             )
         }
 
-        private fun isValueOf(candidate: ShortestDecimal, magnitude: Double): Boolean =
-            parseDecimalOrNull("${candidate.digits}e${candidate.exponent}") == magnitude
+        private fun isValueOf(candidate: ShortestDecimal, magnitude: Double): Boolean {
+            val unsigned = candidate.toString().removePrefix("-")
+            return parseDecimalOrNull(unsigned) == magnitude
+        }
     }
 }

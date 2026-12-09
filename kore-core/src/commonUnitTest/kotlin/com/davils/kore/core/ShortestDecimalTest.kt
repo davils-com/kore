@@ -67,6 +67,10 @@ private val samples: List<Triple<Double, String, String>> = listOf(
     sample(value = -Double.MIN_VALUE, scientific = "-5E-324", plain = "-0." + "0".repeat(323) + "5"),
     sample(value = Double.MIN_VALUE * 2, scientific = "1E-323", plain = "0." + "0".repeat(322) + "1"),
     sample(value = Double.MIN_VALUE * 3, scientific = "1.5E-323", plain = "0." + "0".repeat(322) + "15"),
+    sample(value = 5.0644460992346304E16, scientific = "5.06444609923463E16", plain = "50644460992346300"),
+    sample(value = 2.82879384806159E17, scientific = "2.82879384806159E17", plain = "282879384806159000"),
+    sample(value = 1.18575755E-316, scientific = "1.18575755E-316", plain = "0." + "0".repeat(315) + "118575755"),
+    sample(value = 2e23, scientific = "2E23", plain = "200000000000000000000000"),
 )
 
 private val finiteDoubles: Arb<Double> = Arb.double().filter(Double::isFinite)
