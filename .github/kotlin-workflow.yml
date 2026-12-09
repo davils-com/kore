@@ -40,6 +40,9 @@ policy:
     overrides:
       check:
         reproducible: { enabled: true }
+      # The macOS runner has three cores and needs more than the default 45 minutes for the tests of every target.
+      timeout:
+        check: 90
   push-main:
     os: [ubuntu-latest, windows-latest]
     overrides:
