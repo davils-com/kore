@@ -44,15 +44,35 @@ internal class ShortTokenReader(matches: Map<String, NameMatch>) {
     }
 
     private fun continuesTheBundle(token: String, position: Int): Boolean {
-        val match = letters[token[position]] ?: return false
-        return match.spec.info.isFlag && token.getOrNull(position + 1) != VALUE_SEPARATOR
+        val isValueNext = token.getOrNull(position + 1) == VALUE_SEPARATOR
+        if (isValueNext) return false
+        return repeatsTheLetterBefore(token, position) || isFlagLetter(token[position])
     }
+
+    private fun isFlagLetter(letter: Char): Boolean {
+        val match = letters[letter] ?: return false
+        return match.spec.info.isFlag
+    }
+
+    private fun repeatsTheLetterBefore(token: String, position: Int): Boolean =
+        position > SHORT_PREFIX.length && token[position] == token[position - 1]
 
     private fun readCluster(cursor: Cursor, stop: Int, state: LexState): Int {
         val token = cursor.token
-        for (position in SHORT_PREFIX.length until stop) state.record(matchAt(token, position).spec, TRUE_LITERAL)
+        var position = SHORT_PREFIX.length
+        while (position < stop) {
+            val runEnd = runEndOf(token = token, start = position, stop = stop)
+            state.record(matchAt(token, position).spec, TRUE_LITERAL, times = runEnd - position)
+            position = runEnd
+        }
         if (stop == token.length) return cursor.nextIndex
         return readClusterEnd(cursor = cursor, end = stop, state = state)
+    }
+
+    private fun runEndOf(token: String, start: Int, stop: Int): Int {
+        var end = start + 1
+        while (end < stop && token[end] == token[start]) end++
+        return end
     }
 
     private fun readClusterEnd(cursor: Cursor, end: Int, state: LexState): Int {

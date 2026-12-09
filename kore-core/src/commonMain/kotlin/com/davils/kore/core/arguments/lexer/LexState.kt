@@ -31,9 +31,9 @@ internal class LexState(private val knownNames: Set<String>, private val options
     private var suggestionsLeft: Int = options.limits.maxSuggestedArguments
     private val isCollecting: Boolean get() = options.unknownArguments == UnknownArgumentPolicy.Collect
 
-    fun record(spec: ParameterSpec<*, *>, raw: String) {
+    fun record(spec: ParameterSpec<*, *>, raw: String, times: Int = 1) {
         val given = occurrences.getOrPut(spec) { Occurrences(options.limits) }
-        given.add(raw)
+        given.add(raw, times)
     }
 
     fun reject(name: String, token: String) {

@@ -24,9 +24,13 @@ internal class Occurrences(private val limits: ParameterLimits) {
     private val kept: MutableList<String> = mutableListOf()
     private var count: Int = 0
 
-    fun add(raw: String) {
-        count = count.coerceAtMost(Int.MAX_VALUE - 1) + 1
-        if (limits.admitsValues(kept.size)) kept += raw
+    fun add(raw: String, times: Int = 1) {
+        count = (count.toLong() + times).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        var left = times
+        while (left > 0 && limits.admitsValues(kept.size)) {
+            kept += raw
+            left--
+        }
     }
 
     fun rawValues(): RawValues = RawValues(readOnlyCopy(kept), ValueOrigin.CommandLine, count)
