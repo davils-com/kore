@@ -23,14 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Converters.enum` implement it, so a caller can offer the values, such as in a selection or in a hint for a refused
   value; their declared return type stays `Converter`, so no caller has to change. A converter that `Converters.custom`
   wraps around one is not a `ChoiceConverter`, so a caller never offers a list that no longer applies.
-- **The Kotlin/Native toolchain is verified.** Kreate 5.8.1 resolves LLVM, the sysroots, libffi and lldb for all three
+- **The Kotlin/Native toolchain is verified.** Kreate 5.8.3 resolves LLVM, the sysroots, libffi and lldb for all three
   hosts through the repository of its settings plugin, checks them against `gradle/verification-metadata.xml` and
   installs them before the compiler runs, which never downloads anything itself. The Kotest specs of
-  `commonUnitTest` run on the native target of the host, and a native test run that ran no test fails.
+  `commonUnitTest` run on the native target of the host, and a native test run that ran no test fails. The locks and
+  the verification metadata are the same on Linux, macOS and Windows.
 
 ### Changed
 
-- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.1 and the pipeline of
+- **Kore is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.3 and the pipeline of
   kotlin-workflow 1.2.3.** The progressive mode requires the language of the newest compiler. The API stays at 2.4,
   because kore runs on the class path of Gradle 9.9, which embeds the standard library 2.4.21, and because only the
   fallback of an exhaustive `when` at API 2.4 is filtered by the coverage engine. The Wasm
