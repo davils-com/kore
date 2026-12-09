@@ -48,6 +48,7 @@ kreate {
             suites {
                 named("unitTest") {
                     nonJvmTargets = true
+                    nodeJsArgs = listOf("--max-old-space-size=4096")
                 }
                 named("integrationTest") {
                     enabled = false
