@@ -20,11 +20,12 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration
-import kotlin.time.measureTimedValue
+import kotlin.time.measureTime
 
 private const val FEWER_INTERVALS: Int = 5_000
 private const val GROWTH: Int = 4
 private const val MOST_SLOWDOWN: Double = 8.0
+private const val MEASUREMENTS: Int = 5
 private const val LABEL: String = "rc"
 
 private fun candidate(major: Int): SemanticVersion = SemanticVersion(major, preRelease = listOf(LABEL))
@@ -44,8 +45,12 @@ private fun combiningTime(intervals: Int): Duration {
     val even = unionOf(everyOther(first = 0, intervals = intervals))
     val odd = unionOf(everyOther(first = 1, intervals = intervals))
 
-    val (combined, elapsed) = measureTimedValue { Pair(first = even union odd, second = even intersect odd) }
-    val (every, shared) = combined
+    val every: SemanticVersionRange
+    val shared: SemanticVersionRange
+    val elapsed = measureTime {
+        every = even union odd
+        shared = even intersect odd
+    }
 
     every.intervals.size shouldBe intervals
     every.contains(candidate(1)) shouldBe true
@@ -54,12 +59,14 @@ private fun combiningTime(intervals: Int): Duration {
     return elapsed
 }
 
+private fun shortestCombiningTime(intervals: Int): Duration = (1..MEASUREMENTS).minOf { combiningTime(intervals) }
+
 class SemanticVersionRangeScaleTest : FunSpec({
     context("combining ranges of many intervals") {
         test("takes time that grows only a little faster than the number of their intervals") {
             combiningTime(FEWER_INTERVALS)
-            val fewer = combiningTime(FEWER_INTERVALS)
-            val more = combiningTime(FEWER_INTERVALS * GROWTH)
+            val fewer = shortestCombiningTime(FEWER_INTERVALS)
+            val more = shortestCombiningTime(FEWER_INTERVALS * GROWTH)
 
             more / fewer shouldBeLessThan MOST_SLOWDOWN
         }
