@@ -19,17 +19,18 @@ package com.davils.kore.core.version
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 
-private const val INTERVALS: Int = 20_000
-private const val BUDGET_SECONDS: Int = 2
+private const val FEWER_INTERVALS: Int = 5_000
+private const val GROWTH: Int = 4
+private const val MOST_SLOWDOWN: Double = 8.0
 private const val LABEL: String = "rc"
 
 private fun candidate(major: Int): SemanticVersion = SemanticVersion(major, preRelease = listOf(LABEL))
 
-private fun everyOther(first: Int): List<SemanticVersionRange> =
-    (first until INTERVALS step 2).map { major -> SemanticVersionRange.exactly(candidate(major)) }
+private fun everyOther(first: Int, intervals: Int): List<SemanticVersionRange> =
+    (first until intervals step 2).map { major -> SemanticVersionRange.exactly(candidate(major)) }
 
 private fun unionOf(parts: List<SemanticVersionRange>): SemanticVersionRange {
     if (parts.size == 1) return parts.single()
@@ -39,20 +40,28 @@ private fun unionOf(parts: List<SemanticVersionRange>): SemanticVersionRange {
     return unionOf(lower) union unionOf(upper)
 }
 
+private fun combiningTime(intervals: Int): Duration {
+    val even = unionOf(everyOther(first = 0, intervals = intervals))
+    val odd = unionOf(everyOther(first = 1, intervals = intervals))
+
+    val (combined, elapsed) = measureTimedValue { Pair(first = even union odd, second = even intersect odd) }
+    val (every, shared) = combined
+
+    every.intervals.size shouldBe intervals
+    every.contains(candidate(1)) shouldBe true
+    shared shouldBe SemanticVersionRange.NONE
+    every intersect even shouldBe even
+    return elapsed
+}
+
 class SemanticVersionRangeScaleTest : FunSpec({
     context("combining ranges of many intervals") {
         test("takes time that grows only a little faster than the number of their intervals") {
-            val even = unionOf(everyOther(0))
-            val odd = unionOf(everyOther(1))
+            combiningTime(FEWER_INTERVALS)
+            val fewer = combiningTime(FEWER_INTERVALS)
+            val more = combiningTime(FEWER_INTERVALS * GROWTH)
 
-            val (combined, elapsed) = measureTimedValue { Pair(first = even union odd, second = even intersect odd) }
-            val (every, shared) = combined
-
-            elapsed shouldBeLessThan BUDGET_SECONDS.seconds
-            every.intervals.size shouldBe INTERVALS
-            every.contains(candidate(1)) shouldBe true
-            shared shouldBe SemanticVersionRange.NONE
-            every intersect even shouldBe even
+            more / fewer shouldBeLessThan MOST_SLOWDOWN
         }
     }
 })
