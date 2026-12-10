@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- **`ShortestDecimal` no longer depends on how the platform writes a double.** It expands the double exactly into
+  its decimal digits and shortens them, so the result is the same on the JVM, on Wasm and on every native target, and
+  equal to the shortest decimal of `Double.toString` of the JDK, which a test compares for random doubles of every bit
+  pattern.
+
 ### Fixed
 
 - **`parseDecimalOrNull` and `Converters.double` round to the nearest double on Kotlin/Native.** `String.toDouble` of

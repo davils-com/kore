@@ -17,11 +17,13 @@
 package com.davils.kore.core
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.decimal.internal.ExactDecimal
 import kotlin.math.absoluteValue
 
 private const val HASH_FACTOR: Int = 31
 private const val HALF_DIGIT: Int = 5
 private const val ZERO: String = "0"
+private const val MOST_DIGITS: Int = 17
 
 /**
  * The shortest decimal that reads back as a given finite double, as a sign, significant digits and an exponent.
@@ -29,8 +31,8 @@ private const val ZERO: String = "0"
  * [of] finds the decimal with the fewest significant digits that rounds to the double, and of those the one closest to
  * it, with an even last digit on a tie. That is the decimal the `Number::toString` of ECMAScript and the
  * `Double.toString` of Java 19 and later choose, except that Java writes at least two digits where one is enough,
- * such as `4.9E-324` for [Double.MIN_VALUE], whose shortest decimal is `5E-324`. The result is the same on the JVM and
- * on Wasm, so a library writes a double the same way on both, whatever notation it chooses, plain like XPath or with
+ * such as `4.9E-324` for [Double.MIN_VALUE], whose shortest decimal is `5E-324`. The result is the same on every
+ * target, so a library writes a double the same way everywhere, whatever notation it chooses, plain like XPath or with
  * an exponent like YAML. [toString] and [toPlainString] give two such notations, and both read back as the double
  * through [parseDecimalOrNull].
  *
@@ -116,8 +118,9 @@ public class ShortestDecimal private constructor(
         /**
          * Returns the shortest decimal that reads back as [value].
          *
-         * The work is constant, bounded by the at most 24 characters the platform writes for a double. The function
-         * is pure and safe to call from any thread.
+         * The work is bounded: the double is expanded exactly into at most 767 significant digits once, and at most
+         * seventeen candidates of up to seventeen digits are read back. The result depends on no platform formatting
+         * and is the same on every target. The function is pure and safe to call from any thread.
          *
          * @param value the double to write.
          * @return the decimal with the fewest significant digits that rounds to [value], the closest of them to
@@ -130,48 +133,65 @@ public class ShortestDecimal private constructor(
             val isNegativeZero = value == 0.0 && 1.0 / value < 0.0
             val isNegative = value < 0.0 || isNegativeZero
             val magnitude = value.absoluteValue
-            val written = writtenOf(formatDecimal(magnitude), isNegative)
-            return shortenedOf(written, magnitude)
+            if (magnitude == 0.0) return ShortestDecimal(isNegative = isNegative, digits = ZERO, exponent = 0)
+            val exact = ExactDecimal.of(magnitude)
+            val written = writtenOf(exact, isNegative, magnitude)
+            return shortenedOf(written, exact, magnitude)
         }
 
-        private fun writtenOf(text: String, isNegative: Boolean): ShortestDecimal {
-            val exponentAt = text.indexOfFirst { character -> character == 'E' || character == 'e' }
-            val mantissaEnd = exponentAt.takeIf { at -> at >= 0 } ?: text.length
-            val mantissa = text.take(mantissaEnd)
-            val writtenExponent = text.drop(mantissaEnd + 1).removePrefix("+")
-            val whole = mantissa.substringBefore('.')
-            val fraction = mantissa.substringAfter('.', missingDelimiterValue = "")
-            val all = whole + fraction
-            val unpadded = all.trimStart('0')
-            val significant = unpadded.trimEnd('0')
-            if (significant.isEmpty()) return ShortestDecimal(isNegative = isNegative, digits = ZERO, exponent = 0)
-            val leadingZeros = all.length - unpadded.length
-            val exponent = (writtenExponent.toIntOrNull() ?: 0) + whole.length - 1 - leadingZeros
-            return ShortestDecimal(isNegative = isNegative, digits = significant, exponent = exponent)
+        private fun writtenOf(exact: ExactDecimal, isNegative: Boolean, magnitude: Double): ShortestDecimal {
+            val unrounded = ShortestDecimal(isNegative = isNegative, digits = exact.digits, exponent = exact.exponent)
+            if (exact.digits.length <= MOST_DIGITS) return unrounded
+            val rounded = roundedTo(exact = exact, isNegative = isNegative, length = MOST_DIGITS, magnitude = magnitude)
+            return rounded ?: unrounded
         }
 
-        private fun shortenedOf(written: ShortestDecimal, magnitude: Double): ShortestDecimal {
+        private fun shortenedOf(written: ShortestDecimal, exact: ExactDecimal, magnitude: Double): ShortestDecimal {
             val shorterLengths = written.digits.length - 1 downTo 1
-            val candidates = shorterLengths.asSequence().map { length -> roundedTo(written, length, magnitude) }
+            val candidates = shorterLengths.asSequence().map { length ->
+                roundedTo(exact = exact, isNegative = written.isNegative, length = length, magnitude = magnitude)
+            }
             return candidates.takeWhile { candidate -> candidate != null }.lastOrNull() ?: written
         }
 
-        private fun roundedTo(written: ShortestDecimal, length: Int, magnitude: Double): ShortestDecimal? {
-            val lower = written.digits.take(length).toLong()
+        private fun roundedTo(
+            exact: ExactDecimal,
+            isNegative: Boolean,
+            length: Int,
+            magnitude: Double,
+        ): ShortestDecimal? {
+            val lower = exact.digits.take(length).toLong()
             val upper = lower + 1
-            val isUpperNearer = written.digits[length].digitToInt() >= HALF_DIGIT
-            val nearer = withDigits(written, upper.takeIf { isUpperNearer } ?: lower, length)
-            val farther = withDigits(written, lower.takeIf { isUpperNearer } ?: upper, length)
+            val isUpperNearer = isUpperNearer(exact.digits.drop(length), lower)
+            val nearer = withDigits(
+                exact = exact,
+                isNegative = isNegative,
+                kept = upper.takeIf { isUpperNearer } ?: lower,
+                length = length,
+            )
+            val farther = withDigits(
+                exact = exact,
+                isNegative = isNegative,
+                kept = lower.takeIf { isUpperNearer } ?: upper,
+                length = length,
+            )
             return listOf(nearer, farther).firstOrNull { candidate -> isValueOf(candidate, magnitude) }
         }
 
-        private fun withDigits(written: ShortestDecimal, kept: Long, length: Int): ShortestDecimal {
+        private fun isUpperNearer(rest: String, lower: Long): Boolean {
+            val first = rest.first().digitToInt()
+            if (first != HALF_DIGIT) return first > HALF_DIGIT
+            val isTie = rest.length == 1
+            return !isTie || lower % 2 == 1L
+        }
+
+        private fun withDigits(exact: ExactDecimal, isNegative: Boolean, kept: Long, length: Int): ShortestDecimal {
             val text = kept.toString()
             val carry = text.length - length
             return ShortestDecimal(
-                isNegative = written.isNegative,
+                isNegative = isNegative,
                 digits = text.trimEnd('0'),
-                exponent = written.exponent + carry,
+                exponent = exact.exponent + carry,
             )
         }
 

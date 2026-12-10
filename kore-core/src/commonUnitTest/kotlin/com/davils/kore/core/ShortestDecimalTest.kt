@@ -14,16 +14,18 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
+@file:OptIn(DavilsInternal::class, ExperimentalKotest::class)
 
 package com.davils.kore.core
 
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.property.Arb
+import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.double
 import io.kotest.property.arbitrary.filter
 import io.kotest.property.arbitrary.long
@@ -38,6 +40,7 @@ private const val FIFTEEN: Double = 15.0
 private const val MOST_DIGITS: Int = 17
 private const val LOWEST_EXPONENT: Int = -324
 private const val HIGHEST_EXPONENT: Int = 308
+private const val WINDOWS_TIE_SEED: Long = 324_997_113_989_394_910L
 
 private fun sample(value: Double, scientific: String, plain: String): Triple<Double, String, String> =
     Triple(first = value, second = scientific, third = plain)
@@ -67,10 +70,21 @@ private val samples: List<Triple<Double, String, String>> = listOf(
     sample(value = -Double.MIN_VALUE, scientific = "-5E-324", plain = "-0." + "0".repeat(323) + "5"),
     sample(value = Double.MIN_VALUE * 2, scientific = "1E-323", plain = "0." + "0".repeat(322) + "1"),
     sample(value = Double.MIN_VALUE * 3, scientific = "1.5E-323", plain = "0." + "0".repeat(322) + "15"),
-    sample(value = 5.0644460992346304E16, scientific = "5.06444609923463E16", plain = "50644460992346300"),
+    sample(value = 5.06444609923463E16, scientific = "5.06444609923463E16", plain = "50644460992346300"),
     sample(value = 2.82879384806159E17, scientific = "2.82879384806159E17", plain = "282879384806159000"),
     sample(value = 1.18575755E-316, scientific = "1.18575755E-316", plain = "0." + "0".repeat(315) + "118575755"),
     sample(value = 2e23, scientific = "2E23", plain = "200000000000000000000000"),
+    sample(value = -5.227001688465112E17, scientific = "-5.227001688465112E17", plain = "-522700168846511200"),
+    sample(
+        value = 2.225073858507201E-308,
+        scientific = "2.225073858507201E-308",
+        plain = "0." + "0".repeat(307) + "2225073858507201",
+    ),
+    sample(
+        value = 2.2250738585072014E-308,
+        scientific = "2.2250738585072014E-308",
+        plain = "0." + "0".repeat(307) + "22250738585072014",
+    ),
 )
 
 private val finiteDoubles: Arb<Double> = Arb.double().filter(Double::isFinite)
@@ -129,6 +143,12 @@ class ShortestDecimalTest : FunSpec({
 
         test("finds the shortest decimal that reads back as a double of any bits") {
             checkAll(doublesOfAnyBits) { value -> shouldBeShortestOf(ShortestDecimal.of(value), value) }
+        }
+
+        test("replays the run that found a double read back one step off on Windows") {
+            checkAll(PropTestConfig(seed = WINDOWS_TIE_SEED), doublesOfAnyBits) { value ->
+                shouldBeShortestOf(ShortestDecimal.of(value), value)
+            }
         }
 
         test("refuses a double that is not finite") {
