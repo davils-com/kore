@@ -16,8 +16,12 @@
 
 package com.davils.kore.core
 
+import java.io.File
+
 internal actual fun platformEnvironment(): Map<String, String> = System.getenv()
 
 internal actual fun platformVariable(name: String): String? = System.getenv(name)
 
 internal actual fun platformVariableNames(): Collection<String> = System.getenv().keys
+
+internal actual fun platformNamesIgnoreCase(): Boolean = File.separatorChar == '\\'

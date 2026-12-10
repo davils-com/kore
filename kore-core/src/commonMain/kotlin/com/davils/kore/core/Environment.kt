@@ -34,7 +34,8 @@ package com.davils.kore.core
  * @return the environment variables by name.
  * @since 2.1.0
  */
-public fun processEnvironment(): Map<String, String> = MaskedEnvironment(platformEnvironment())
+public fun processEnvironment(): Map<String, String> =
+    MaskedEnvironment(platformEnvironment(), isCaseInsensitive = platformNamesIgnoreCase())
 
 /**
  * Returns the current value of the environment variable [name] of the running process, or `null` if it is not set.
@@ -91,3 +92,5 @@ internal expect fun platformEnvironment(): Map<String, String>
 internal expect fun platformVariable(name: String): String?
 
 internal expect fun platformVariableNames(): Collection<String>
+
+internal expect fun platformNamesIgnoreCase(): Boolean

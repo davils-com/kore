@@ -28,9 +28,13 @@ internal actual fun platformVariable(name: String): String? = variableOf(name)
 
 internal actual fun platformVariableNames(): Collection<String> = platformEnvironment().keys
 
+internal actual fun platformNamesIgnoreCase(): Boolean = environmentNamesIgnoreCase()
+
 internal expect fun environmentEntries(): List<String>
 
 internal expect fun variableOf(name: String): String?
+
+internal expect fun environmentNamesIgnoreCase(): Boolean
 
 private fun MutableMap<String, String>.addEntry(entry: String) {
     val separator = entry.indexOf('=', FIRST_NAME_END)

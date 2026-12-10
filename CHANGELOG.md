@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the algorithm of Eisel and Lemire, and an exact comparison with integers of any size where neither decides, so
   every target rounds to the nearest double, ties to even. Tests compare it with the JDK for random text, exact
   expansions and the midpoints between all kinds of doubles, and every target reads a set of hard cases the same way.
+- **`processEnvironment()` finds a variable in any case on Windows.** Windows ignores the case of the names of
+  environment variables, and so did `processVariable`, but the map of `processEnvironment()` held the names as they
+  were written, so `processEnvironment()["PATH"]` was `null` where the variable is named `Path`. On Windows, the map
+  now finds a name in any case, on the JVM, under Node.js and on `mingwX64`; its keys keep the names as written.
 
 ## 3.3.1 - 2026-12-09
 

@@ -30,6 +30,8 @@ internal actual fun platformEnvironment(): Map<String, String> {
 
 internal actual fun platformVariable(name: String): String? = environmentValue(name)
 
+internal actual fun platformNamesIgnoreCase(): Boolean = isWindowsHost()
+
 internal actual fun platformVariableNames(): Collection<String> {
     val names = environmentNames()
     val collected = ArrayList<String>(names.length)
@@ -48,3 +50,6 @@ private fun environmentNames(): JsArray<JsString> =
         Object.prototype.hasOwnProperty.call(process.env, name)) ? process.env[name] : null""",
 )
 private external fun environmentValue(name: String): String?
+
+private fun isWindowsHost(): Boolean =
+    js("typeof process === 'object' && process !== null && process.platform === 'win32'")

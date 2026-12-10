@@ -38,3 +38,5 @@ internal actual fun environmentEntries(): List<String> {
 }
 
 internal actual fun variableOf(name: String): String? = getenv(name)?.toKString()
+
+internal actual fun environmentNamesIgnoreCase(): Boolean = false

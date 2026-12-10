@@ -33,7 +33,7 @@ private val variables: Map<String, String> = mapOf(TOKEN to SECRET, "HOME" to "/
 class EnvironmentTest : FunSpec({
     context("a masked environment") {
         test("gives every value by its name") {
-            val environment = MaskedEnvironment(variables)
+            val environment = MaskedEnvironment(variables, isCaseInsensitive = false)
 
             environment[TOKEN] shouldBe SECRET
             environment.containsKey("HOME") shouldBe true
@@ -42,7 +42,7 @@ class EnvironmentTest : FunSpec({
         }
 
         test("shows names but never values") {
-            val environment = MaskedEnvironment(variables)
+            val environment = MaskedEnvironment(variables, isCaseInsensitive = false)
 
             environment.toString() shouldBe "{API_TOKEN=****, HOME=****}"
             environment.entries.toString() shouldNotContain SECRET
@@ -54,14 +54,14 @@ class EnvironmentTest : FunSpec({
 
         test("escapes hostile names") {
             checkAll(hostileText) { name ->
-                val environment = MaskedEnvironment(mapOf(name to SECRET))
+                val environment = MaskedEnvironment(mapOf(name to SECRET), isCaseInsensitive = false)
 
                 environment.toString().shouldBeSafeToShow()
             }
         }
 
         test("compares entries like any other map") {
-            val masked = MaskedEnvironment(variables).entries
+            val masked = MaskedEnvironment(variables, isCaseInsensitive = false).entries
             val entry = masked.first { candidate -> candidate.key == TOKEN }
             val plain = variables.entries.first { candidate -> candidate.key == TOKEN }
 
@@ -71,9 +71,34 @@ class EnvironmentTest : FunSpec({
         }
 
         test("cannot be changed by a caller") {
-            val environment: Map<String, String> = MaskedEnvironment(variables)
+            val environment: Map<String, String> = MaskedEnvironment(variables, isCaseInsensitive = false)
 
             shouldThrowAny { (environment as MutableMap<String, String>).clear() }
+        }
+
+        test("tells names apart by their case where the platform does") {
+            val environment = MaskedEnvironment(mapOf("Path" to SECRET), isCaseInsensitive = false)
+
+            environment["PATH"] shouldBe null
+            environment.containsKey("path") shouldBe false
+        }
+
+        test("finds a name in any case where the platform ignores it, as Windows does") {
+            val variables = mapOf("Path" to SECRET, "HOME" to "/home/core")
+            val environment = MaskedEnvironment(variables, isCaseInsensitive = true)
+
+            environment["PATH"] shouldBe SECRET
+            environment["path"] shouldBe SECRET
+            environment.containsKey("home") shouldBe true
+            environment.containsKey("MISSING") shouldBe false
+            environment.keys shouldBe setOf("Path", "HOME")
+        }
+
+        test("keeps the first of two names that differ only in case where the platform ignores it") {
+            val environment = MaskedEnvironment(mapOf("Path" to SECRET, "PATH" to "/usr/bin"), isCaseInsensitive = true)
+
+            environment["path"] shouldBe SECRET
+            environment["PATH"] shouldBe SECRET
         }
     }
 
@@ -124,6 +149,17 @@ class EnvironmentTest : FunSpec({
     }
 
     context("the process environment") {
+        test("agrees with a single variable for every name, in any case") {
+            val environment = processEnvironment()
+
+            val names = processVariableNames().filter { name -> name.uppercase().length <= Limits.MAX_NAME_LENGTH }
+            names.forEach { name ->
+                val shouted = name.uppercase()
+                environment[shouted] shouldBe processVariable(shouted)
+                environment[name] shouldBe processVariable(name)
+            }
+        }
+
         test("is masked") {
             val environment = processEnvironment()
 

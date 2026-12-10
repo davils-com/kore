@@ -18,18 +18,41 @@ package com.davils.kore.core
 
 import com.davils.kore.core.text.internal.SafeDisplay
 
-internal class MaskedEnvironment(source: Map<String, String>) : AbstractMap<String, String>() {
+internal class MaskedEnvironment(
+    source: Map<String, String>,
+    private val isCaseInsensitive: Boolean,
+) : AbstractMap<String, String>() {
     private val variables: Map<String, String> = source.immutableMap()
+
+    private val namesByFolded: Map<String, String> = foldedNamesOf(source.keys)
 
     override val entries: Set<Map.Entry<String, String>> =
         variables.map { (name, value) -> MaskedEntry(key = name, value = value) }.immutableSet()
 
-    override fun get(key: String): String? = variables[key]
+    override fun get(key: String): String? = variables[storedName(key)]
 
-    override fun containsKey(key: String): Boolean = key in variables
+    override fun containsKey(key: String): Boolean = storedName(key) in variables
+
+    private fun storedName(name: String): String {
+        if (!isCaseInsensitive) return name
+        return namesByFolded[foldedName(name)] ?: name
+    }
 
     override fun toString(): String {
         val shown = variables.keys.sorted().map { name -> "${SafeDisplay.text(name)}=${SafeDisplay.REDACTED}" }
         return shown.joinToString(separator = ", ", prefix = "{", postfix = "}")
     }
+}
+
+private fun foldedNamesOf(names: Set<String>): Map<String, String> {
+    val folded = LinkedHashMap<String, String>()
+    names.forEach { name ->
+        val key = foldedName(name)
+        if (key !in folded) folded[key] = name
+    }
+    return folded.immutableMap()
+}
+
+private fun foldedName(name: String): String = buildString(name.length) {
+    name.forEach { character -> append(character.uppercaseChar()) }
 }

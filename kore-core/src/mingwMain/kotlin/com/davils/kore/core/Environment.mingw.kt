@@ -74,3 +74,5 @@ private fun MemScope.valueOf(name: String, size: UInt): String? {
     if (isFailed || isChanged) return null
     return buffer.toKStringFromUtf16()
 }
+
+internal actual fun environmentNamesIgnoreCase(): Boolean = true
