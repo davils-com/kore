@@ -16,4 +16,6 @@
 
 package com.davils.kore.core.arguments.conversion
 
-internal actual fun parseDecimal(text: String): Double = text.toDouble()
+import com.davils.kore.core.decimal.internal.readDecimal
+
+internal actual fun parseDecimal(text: String): Double = readDecimal(text)

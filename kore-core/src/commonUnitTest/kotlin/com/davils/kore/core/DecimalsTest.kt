@@ -35,6 +35,8 @@ private const val HALF_A_THOUSANDTH: Double = -5.0E-4
 private const val THOUSAND: Double = 1000.0
 private const val TWO_HUNDRED: Double = 200.0
 private const val HALF: Double = 0.5
+private const val TIE_ON_WINDOWS: Double = -5.227001688465112E17
+private const val LARGEST_SUBNORMAL: Double = 2.225073858507201e-308
 
 class DecimalsTest : FunSpec({
     context("parseDecimalOrNull") {
@@ -60,6 +62,16 @@ class DecimalsTest : FunSpec({
 
         test("rounds a value near the largest double to the nearest double") {
             parseDecimalOrNull("7.620464301632361e307") shouldBe NEAR_LARGEST
+        }
+
+        test("rounds a value halfway between two doubles to the even one on every target") {
+            parseDecimalOrNull("-5.227001688465112E17") shouldBe TIE_ON_WINDOWS
+            parseDecimalOrNull("5.227001688465112E17") shouldBe -TIE_ON_WINDOWS
+            parseDecimalOrNull("2.4703282292062327e-324") shouldBe 0.0
+            parseDecimalOrNull("2.4703282292062328e-324") shouldBe Double.MIN_VALUE
+            parseDecimalOrNull("2.2250738585072011e-308") shouldBe LARGEST_SUBNORMAL
+            parseDecimalOrNull("1.7976931348623158e308") shouldBe Double.MAX_VALUE
+            parseDecimalOrNull("1.7976931348623159e308").shouldBeNull()
         }
 
         test("refuses text that is no ASCII decimal number") {

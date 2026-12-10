@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **`parseDecimalOrNull` and `Converters.double` round to the nearest double on Kotlin/Native.** `String.toDouble` of
+  Kotlin/Native on Windows breaks some ties the wrong way, such as `-5.227001688465112E17`, which it read one step
+  away from the even double. The native targets now read through a reader of Kore's own: the fast path of Clinger,
+  the algorithm of Eisel and Lemire, and an exact comparison with integers of any size where neither decides, so
+  every target rounds to the nearest double, ties to even. Tests compare it with the JDK for random text, exact
+  expansions and the midpoints between all kinds of doubles, and every target reads a set of hard cases the same way.
+
 ## 3.3.1 - 2026-12-09
 
 ### Changed

@@ -63,7 +63,8 @@ public object Converters {
      * of `e` or `E`, an optional sign and ASCII digits. `NaN`, `Infinity`, hexadecimal floats, the `d` and `f`
      * suffixes, a leading `+`, whitespace and text longer than
      * [com.davils.kore.core.Limits.MAX_NUMERIC_TEXT_LENGTH] are refused, and so is a number that is too large
-     * and would be read as infinite, such as `1e999`. A number too small to represent is read as zero.
+     * and would be read as infinite, such as `1e999`. A number too small to represent is read as zero. Every other
+     * number is rounded to the nearest double, ties to even, with the same result on every target.
      *
      * @since 1.0.0
      */

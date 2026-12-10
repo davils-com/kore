@@ -28,9 +28,10 @@ import com.davils.kore.core.arguments.conversion.parseDecimal
  * optional sign and digits, such as `-12.5e-3`, `.5` or `1.`. A leading `+`, white space, `Infinity`, `NaN`,
  * hexadecimal, digit separators and the digits of other scripts are refused, and so is text longer than
  * [Limits.MAX_DECIMAL_TEXT_LENGTH], before anything is parsed. The value is rounded to the nearest double, ties to
- * even, on the JVM and on Wasm alike; the `String.toDouble` of Kotlin/Wasm rounds some values near
- * [Double.MAX_VALUE] to the neighbouring double and is therefore not used. The function is pure and safe to call from
- * any thread.
+ * even, with the same result on every target. The `String.toDouble` of Kotlin/Wasm rounds some values near
+ * [Double.MAX_VALUE] to the neighbouring double, and that of Kotlin/Native on Windows breaks some ties the wrong way,
+ * so neither is used: Wasm reads through `Number` of JavaScript and the native targets through a reader of Kore's own.
+ * The function is pure and safe to call from any thread.
  *
  * @param text the text to read, which may contain anything.
  * @return the nearest double, or `null` if [text] is no decimal number of this form or its value is too large for a
