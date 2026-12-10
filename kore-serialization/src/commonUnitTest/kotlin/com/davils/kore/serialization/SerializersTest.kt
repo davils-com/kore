@@ -86,6 +86,13 @@ class SerializersTest : FunSpec({
             refusalOf(DurationSerializer, "1\u00A0s")
             refusalOf(DurationSerializer, "1\ts")
         }
+
+        test("refuse a fraction that a target could round differently") {
+            refusalOf(DurationSerializer, "1.00000000000001h")
+            val longestFraction = "1.0000000000001h"
+
+            Json.decodeFromString(DurationSerializer, "\"$longestFraction\"") shouldBe Duration.parse(longestFraction)
+        }
     }
 
     context("the values of Kore") {

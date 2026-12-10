@@ -13,8 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   function of `kore-core` reads what `Duration.parseOrNull` reads, after checking that the text is printable ASCII and
   at most `Limits.MAX_NUMERIC_TEXT_LENGTH` characters long, and refuses a fraction of more than thirteen digits on
   days, hours or minutes, such as `1.00000000000001h`, which the standard library reads through the floating point
-  conversion of the platform. The duration converter of the command line reads
-  through it.
+  conversion of the platform. The duration converter of the command line and `DurationSerializer` of
+  `kore-serialization` read through it.
 
 ### Changed
 
@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`LogValue.Decimal` of `kore-kheck` is written the same way on every target.** `toString` writes the shortest
   decimal in the layout of the JVM, such as `0.5`, `100.0` or `1.0E21`, where Wasm and the native targets wrote their
   own forms before.
-- **The duration converter refuses a fraction of more than thirteen digits on days, hours or
+- **The duration converter and `DurationSerializer` refuse a fraction of more than thirteen digits on days, hours or
   minutes.** The standard library reads such a fraction through the floating point conversion of the platform, whose
   rounding differs between the targets.
 
