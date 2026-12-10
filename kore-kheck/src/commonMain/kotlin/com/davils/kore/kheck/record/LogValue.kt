@@ -125,12 +125,14 @@ public sealed interface LogValue {
         override fun hashCode(): Int = value.hashCode()
 
         /**
-         * Shows the number.
+         * Shows the number the same way on every target: the shortest decimal that reads back as it, plain from
+         * `0.001` up to below `10000000` and in scientific notation such as `1.0E21` outside, with at least one digit
+         * after the point, as the JVM writes it. `NaN`, `Infinity` and `-Infinity` are written as such.
          *
          * @return the number in decimal.
          * @since 3.2.0
          */
-        override fun toString(): String = value.toString()
+        override fun toString(): String = writtenDecimal(value)
     }
 
     /**

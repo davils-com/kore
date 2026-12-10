@@ -34,6 +34,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val HALF: Double = 0.5
+private const val ONE_HUNDRED: Double = 100.0
+private const val THOUSANDTH: Double = 0.001
+private const val TEN_THOUSANDTH: Double = 1.0E-4
+private const val BELOW_TEN_MILLION: Double = 9_999_999.0
+private const val TEN_MILLION: Double = 1.0E7
+private const val SEXTILLION: Double = 1.0E21
+private const val TWELVE_AND_A_HALF: Double = 12.5
 private const val COLLIDING_FIRST: String = "Aa"
 private const val COLLIDING_SECOND: String = "BB"
 private const val FIELD: String = "f"
@@ -117,6 +124,27 @@ class LogValueTest : FunSpec({
             LogValue.Elapsed(1.seconds).toString() shouldBe "1s"
             LogValue.Items(listOf(LogValue.Null)).toString() shouldBe "[null]"
             LogValue.Entries(mapOf("a" to LogValue.Secret)).toString() shouldBe "{\"a\"=****}"
+        }
+
+        test("writes a decimal the same way on every target, in the layout of the JVM") {
+            val written = mapOf(
+                1.0 to "1.0",
+                -0.0 to "-0.0",
+                ONE_HUNDRED to "100.0",
+                THOUSANDTH to "0.001",
+                TEN_THOUSANDTH to "1.0E-4",
+                BELOW_TEN_MILLION to "9999999.0",
+                TEN_MILLION to "1.0E7",
+                SEXTILLION to "1.0E21",
+                -TWELVE_AND_A_HALF to "-12.5",
+                Double.MAX_VALUE to "1.7976931348623157E308",
+                Double.MIN_VALUE to "5.0E-324",
+                Double.NaN to "NaN",
+                Double.POSITIVE_INFINITY to "Infinity",
+                Double.NEGATIVE_INFINITY to "-Infinity",
+            )
+
+            written.forEach { (value, text) -> LogValue.Decimal(value).toString() shouldBe text }
         }
 
         test("escapes hostile text and hostile names") {

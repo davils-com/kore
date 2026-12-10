@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its decimal digits and shortens them, so the result is the same on the JVM, on Wasm and on every native target, and
   equal to the shortest decimal of `Double.toString` of the JDK, which a test compares for random doubles of every bit
   pattern.
+- **`LogValue.Decimal` of `kore-kheck` is written the same way on every target.** `toString` writes the shortest
+  decimal in the layout of the JVM, such as `0.5`, `100.0` or `1.0E21`, where Wasm and the native targets wrote their
+  own forms before.
 
 ### Fixed
 
