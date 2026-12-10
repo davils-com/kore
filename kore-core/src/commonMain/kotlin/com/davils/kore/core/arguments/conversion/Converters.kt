@@ -123,8 +123,9 @@ public object Converters {
      *
      * It reads the formats of [Duration.parseOrNull], such as `30s`, `1h 30m` or the ISO 8601 form `PT1H`. Text that is
      * longer than [com.davils.kore.core.Limits.MAX_NUMERIC_TEXT_LENGTH] or contains anything but printable
-     * ASCII is refused before it is parsed. An infinite duration, a negative one and one outside the bounds are
-     * refused, each with its own reason.
+     * ASCII is refused before it is parsed, and so is a fraction of more than thirteen digits on days, hours or
+     * minutes, such as `1.00000000000001h`, which the standard library rounds differently on each target. An
+     * infinite duration, a negative one and one outside the bounds are refused, each with its own reason.
      *
      * @param min the shortest duration accepted.
      * @param max the longest duration accepted; [Duration.INFINITE] sets no upper bound, but an infinite duration is

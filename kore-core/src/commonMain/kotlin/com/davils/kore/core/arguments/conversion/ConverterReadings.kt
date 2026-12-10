@@ -16,11 +16,11 @@
 
 package com.davils.kore.core.arguments.conversion
 
-import com.davils.kore.core.Limits
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.identity.Uuid
+import com.davils.kore.core.parseDurationOrNull
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.text.asciiLowercase
-import com.davils.kore.core.text.isPrintableAscii
 import com.davils.kore.core.version.SemanticVersion
 import com.davils.kore.core.version.SemanticVersionRange
 import kotlin.time.Duration
@@ -47,17 +47,12 @@ internal fun readBoolean(raw: String): Boolean {
     return normalised in truthy
 }
 
+@OptIn(DavilsInternal::class)
 internal fun readDuration(raw: String, shortest: Duration, longest: Duration): Duration {
-    val duration = parsedDuration(raw) ?: throw ConversionException(DURATION_REASON)
+    val duration = parseDurationOrNull(raw) ?: throw ConversionException(DURATION_REASON)
     val problem = durationProblem(duration, shortest, longest)
     if (problem != null) throw ConversionException(problem)
     return duration
-}
-
-private fun parsedDuration(raw: String): Duration? {
-    val isReadable = raw.length <= Limits.MAX_NUMERIC_TEXT_LENGTH && raw.all(::isPrintableAscii)
-    if (!isReadable) return null
-    return Duration.parseOrNull(raw)
 }
 
 private fun durationProblem(duration: Duration, shortest: Duration, longest: Duration): String? {

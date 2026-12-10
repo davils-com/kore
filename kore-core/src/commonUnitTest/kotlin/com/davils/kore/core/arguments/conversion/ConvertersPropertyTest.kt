@@ -114,5 +114,9 @@ class ConvertersPropertyTest : FunSpec({
         test("for a duration") {
             checkAll(CASES, unparseable) { rejected -> rejectionOf("--timeout", rejected) }
         }
+
+        test("for a duration with a fraction that a target could round differently") {
+            rejectionOf(parameter = "--timeout", rejected = "1.00000000000001h")
+        }
     }
 })

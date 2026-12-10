@@ -1767,6 +1767,7 @@ final fun com.davils.kore.core.text/closeMatches(kotlin/String, kotlin.collectio
 final fun com.davils.kore.core.text/closestMatch(kotlin/String, kotlin.collections/Iterable<kotlin/String>, kotlin/Int = ..., kotlin/Boolean = ...): kotlin/String? // com.davils.kore.core.text/closestMatch|closestMatch(kotlin.String;kotlin.collections.Iterable<kotlin.String>;kotlin.Int;kotlin.Boolean){}[0]
 final fun com.davils.kore.core.text/editDistance(kotlin/CharSequence, kotlin/CharSequence, kotlin/Int): kotlin/Int // com.davils.kore.core.text/editDistance|editDistance(kotlin.CharSequence;kotlin.CharSequence;kotlin.Int){}[0]
 final fun com.davils.kore.core/parseDecimalOrNull(kotlin/String): kotlin/Double? // com.davils.kore.core/parseDecimalOrNull|parseDecimalOrNull(kotlin.String){}[0]
+final fun com.davils.kore.core/parseDurationOrNull(kotlin/String): kotlin.time/Duration? // com.davils.kore.core/parseDurationOrNull|parseDurationOrNull(kotlin.String){}[0]
 final fun com.davils.kore.core/parseIntOrNull(kotlin/String, kotlin/Boolean = ...): kotlin/Int? // com.davils.kore.core/parseIntOrNull|parseIntOrNull(kotlin.String;kotlin.Boolean){}[0]
 final fun com.davils.kore.core/parseLongOrNull(kotlin/String, kotlin/Boolean = ...): kotlin/Long? // com.davils.kore.core/parseLongOrNull|parseLongOrNull(kotlin.String;kotlin.Boolean){}[0]
 final fun com.davils.kore.core/processEnvironment(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kore.core/processEnvironment|processEnvironment(){}[0]
