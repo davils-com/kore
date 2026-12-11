@@ -44,10 +44,10 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.davils:kore-core:3.4.0")
-    implementation("com.davils:kore-serialization:3.4.0")   // only if you use kotlinx-serialization
-    implementation("com.davils:kore-kheck:3.4.0")           // only if your library logs
-    testImplementation("com.davils:kore-testing:3.4.0")
+    implementation("com.davils:kore-core:3.4.1")
+    implementation("com.davils:kore-serialization:3.4.1")   // only if you use kotlinx-serialization
+    implementation("com.davils:kore-kheck:3.4.1")           // only if your library logs
+    testImplementation("com.davils:kore-testing:3.4.1")
 }
 ```
 
