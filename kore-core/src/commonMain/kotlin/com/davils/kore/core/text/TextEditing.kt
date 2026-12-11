@@ -108,7 +108,7 @@ private fun mappedBefore(edit: TextEdit, original: Int, mapped: Long): Long {
 
 private fun orderedDisjoint(edits: Iterable<TextEdit>): List<TextEdit> {
     val ordered = edits.sortedWith(editOrder)
-    ordered.zipWithNext().forEach { (previous, next) ->
+    ordered.zipWithNext().forEach { [previous, next] ->
         require(previous.range.end <= next.range.start) {
             "Edits must not overlap, but the edit of ${previous.range} overlaps the edit of ${next.range}"
         }

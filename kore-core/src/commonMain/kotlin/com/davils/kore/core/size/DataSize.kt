@@ -148,8 +148,9 @@ public value class DataSize(public val bytes: Long) : Comparable<DataSize> {
      * @since 1.0.0
      */
     override fun toString(): String {
-        val unit = UNITS.firstOrNull { (factor, _) -> bytes != 0L && bytes % factor == 0L } ?: return "$bytes B"
-        return "${bytes / unit.first} ${unit.second}"
+        val [factor, symbol] = UNITS.firstOrNull { [candidate, _] -> bytes != 0L && bytes % candidate == 0L }
+            ?: return "$bytes B"
+        return "${bytes / factor} $symbol"
     }
 
     /**

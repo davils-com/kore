@@ -30,8 +30,8 @@ private const val NO_PARAMETERS: String = "This program takes no parameters."
 internal fun renderUsage(infos: List<ParameterInfo>): String {
     if (infos.isEmpty()) return NO_PARAMETERS
     val entries = infos.map { info -> renderSignature(info) to renderAnnotations(info) }
-    val width = columnWidth(entries.map { (signature, _) -> signature })
-    val lines = entries.joinToString(separator = LINE_BREAK) { (signature, annotations) ->
+    val width = columnWidth(entries.map { [signature, _] -> signature })
+    val lines = entries.joinToString(separator = LINE_BREAK) { [signature, annotations] ->
         "$INDENT${column(signature, width)}$annotations".trimEnd()
     }
     return "Supported parameters:$LINE_BREAK$lines"
@@ -40,8 +40,8 @@ internal fun renderUsage(infos: List<ParameterInfo>): String {
 internal fun renderValues(specs: List<ParameterSpec<*, *>>): String {
     if (specs.isEmpty()) return NO_PARAMETERS
     val entries = specs.map { spec -> spec.info.primaryName to spec.describeValue() }
-    val width = columnWidth(entries.map { (name, _) -> name })
-    val lines = entries.joinToString(separator = LINE_BREAK) { (name, value) -> "$INDENT${column(name, width)}$value" }
+    val width = columnWidth(entries.map { [name, _] -> name })
+    val lines = entries.joinToString(separator = LINE_BREAK) { [name, value] -> "$INDENT${column(name, width)}$value" }
     return "Parameters:$LINE_BREAK$lines"
 }
 

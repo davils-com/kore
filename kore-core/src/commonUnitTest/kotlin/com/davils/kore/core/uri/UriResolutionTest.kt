@@ -48,7 +48,7 @@ private fun resolvedFromNormal(base: String, relative: String): UriReference {
 private fun targetOrNull(base: String, relative: String): UriReference? = reference(base).resolve(reference(relative))
 
 private fun shouldResolveAll(examples: List<Pair<String, String>>) {
-    examples.forEach { (relative, target) ->
+    examples.forEach { [relative, target] ->
         withClue(relative) { resolved(base = EXAMPLE_BASE, relative = relative) shouldBe target }
     }
 }
@@ -117,7 +117,7 @@ class UriResolutionTest : FunSpec({
         }
 
         test("gives an absolute target without dot segments that reads back to itself") {
-            checkAll(CASES, resolutionCases) { (base, relative) ->
+            checkAll(CASES, resolutionCases) { [base, relative] ->
                 val target = resolvedFromNormal(base = base, relative = relative)
 
                 target.isAbsolute shouldBe true
@@ -127,7 +127,7 @@ class UriResolutionTest : FunSpec({
         }
 
         test("gives the same target for a reference and its own target") {
-            checkAll(CASES, resolutionCases) { (base, relative) ->
+            checkAll(CASES, resolutionCases) { [base, relative] ->
                 val origin = reference(base).normalize()
                 val target = resolvedFromNormal(base = base, relative = relative)
 

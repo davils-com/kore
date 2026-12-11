@@ -93,7 +93,7 @@ class TextDecodingTest : FunSpec({
                 TextEncoding.Utf32Be to utf32BeSample,
                 TextEncoding.Utf32Le to utf32LeSample,
             )
-            samples.forEach { (encoding, bytes) ->
+            samples.forEach { [encoding, bytes] ->
                 val marked = decodeText(marks.getValue(encoding) + bytes)
 
                 decodeText(bytes, encoding) shouldBe Outcome.Success(DecodedText(SAMPLE, encoding, false))

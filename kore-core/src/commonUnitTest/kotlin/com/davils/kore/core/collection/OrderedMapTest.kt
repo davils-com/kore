@@ -158,7 +158,7 @@ class OrderedMapTest : FunSpec({
             checkAll(Arb.list(step, 0..MOST_STEPS)) { steps ->
                 val map = OrderedMap<String, Int>()
                 val expected = HashMap<String, Int>()
-                steps.forEach { (number, value) ->
+                steps.forEach { [number, value] ->
                     val key = keyOf(number)
                     if (value == REMOVAL) map.remove(key) shouldBe expected.remove(key)
                     if (value != REMOVAL) map[key] = value

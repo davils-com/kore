@@ -42,7 +42,7 @@ class DisabledCallCostTest : FunSpec({
     context("a call below the threshold of its logger") {
         test("allocates nothing without the escape analysis of the JIT, whatever its block would build") {
             val measured = measuredWithoutEscapeAnalysis(BELOW_THRESHOLD)
-            val (escapeAnalysis, allocated, events) = measured
+            val [escapeAnalysis, allocated, events] = measured
 
             escapeAnalysis shouldBe "false"
             allocated.toLong() shouldBeLessThan ALLOWED_BYTES
@@ -53,7 +53,7 @@ class DisabledCallCostTest : FunSpec({
 
     context("a call on the logger that logs nothing") {
         test("allocates nothing without the escape analysis of the JIT, however often it runs") {
-            val (escapeAnalysis, allocated) = measuredWithoutEscapeAnalysis(LOGGING_NOTHING)
+            val [escapeAnalysis, allocated] = measuredWithoutEscapeAnalysis(LOGGING_NOTHING)
 
             escapeAnalysis shouldBe "false"
             allocated.toLong() shouldBeLessThan ALLOWED_BYTES

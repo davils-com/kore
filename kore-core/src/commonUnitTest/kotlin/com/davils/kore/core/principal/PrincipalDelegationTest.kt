@@ -197,7 +197,7 @@ class PrincipalDelegationTest : FunSpec({
         }
 
         test("every chain that names one caller twice, wherever the second one is") {
-            checkAll(chainAndRepeat) { (length, repeated) ->
+            checkAll(chainAndRepeat) { [length, repeated] ->
                 val chain = chainOf(length)
                 val again = chain.chain[repeated]
 

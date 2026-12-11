@@ -81,8 +81,8 @@ private val levels: Arb<Criticality> = Arb.element(Criticality.entries)
 private val misspelledTokens: Arb<String> = arbitrary {
     val level = levels.bind()
     val padding = Arb.element(paddings).bind()
-    val applicable = lookAlikes.filter { (original, _) -> original in level.token }
-    val (original, replacement) = Arb.element(applicable).bind()
+    val applicable = lookAlikes.filter { [original, _] -> original in level.token }
+    val [original, replacement] = Arb.element(applicable).bind()
     val mutation = Arb.element(mutations).bind()
     val cut = Arb.int(0..level.token.length).bind()
     val head = level.token.substring(startIndex = 0, endIndex = cut)

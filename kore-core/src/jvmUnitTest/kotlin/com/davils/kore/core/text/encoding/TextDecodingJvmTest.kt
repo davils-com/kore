@@ -62,7 +62,7 @@ class TextDecodingJvmTest : FunSpec({
     context("decodeText against the decoders of the JDK") {
         test("reads back any text that the JDK encodes") {
             checkAll(Arb.string(0..LONGEST)) { text ->
-                charsets.forEach { (encoding, charset) ->
+                charsets.forEach { [encoding, charset] ->
                     val wellFormed = strictlyDecoded(text.toByteArray(charset), charset) ?: return@forEach
                     val decoded = decodeText(text.toByteArray(charset), encoding).getOrNull()
 
@@ -73,7 +73,7 @@ class TextDecodingJvmTest : FunSpec({
 
         test("accepts exactly the bytes that the strict decoder of the JDK accepts") {
             checkAll(iterations = ITERATIONS, genA = Arb.byteArray(Arb.int(0..LONGEST), Arb.byte())) { bytes ->
-                charsets.forEach { (encoding, charset) ->
+                charsets.forEach { [encoding, charset] ->
                     val expected = strictlyDecoded(bytes, charset)
                     val isMarked = encoding.isMarkedIn(bytes) && expected?.startsWith("\uFEFF") == true
                     val decoded = decodeText(bytes, encoding).getOrNull()?.text

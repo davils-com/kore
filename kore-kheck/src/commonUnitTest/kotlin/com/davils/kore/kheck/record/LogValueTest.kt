@@ -61,7 +61,7 @@ class LogValueTest : FunSpec({
                 LogValue.Items(listOf(LogValue.Null)) to LogValue.Items(listOf(LogValue.Null)),
                 LogValue.Entries(mapOf("a" to LogValue.Secret)) to LogValue.Entries(mapOf("a" to LogValue.Secret)),
             )
-            pairs.forEach { (left, right) ->
+            pairs.forEach { [left, right] ->
                 left shouldBe right
                 left.hashCode() shouldBe right.hashCode()
                 left shouldNotBe LogValue.Null
@@ -103,7 +103,7 @@ class LogValueTest : FunSpec({
             group shouldNotBe LogValue.Entries(emptyMap())
         }
 
-        mapOf("list" to ::sharedItems, "group" to ::sharedEntries).forEach { (kind, shared) ->
+        mapOf("list" to ::sharedItems, "group" to ::sharedEntries).forEach { [kind, shared] ->
             test("as a $kind is hashed quickly, alike for a copy built the same way").config(timeout = 10.seconds) {
                 shared(SHARING, LogValue.Null).hashCode() shouldBe shared(SHARING, LogValue.Null).hashCode()
             }
@@ -144,7 +144,7 @@ class LogValueTest : FunSpec({
                 Double.NEGATIVE_INFINITY to "-Infinity",
             )
 
-            written.forEach { (value, text) -> LogValue.Decimal(value).toString() shouldBe text }
+            written.forEach { [value, text] -> LogValue.Decimal(value).toString() shouldBe text }
         }
 
         test("escapes hostile text and hostile names") {

@@ -116,7 +116,7 @@ private suspend fun readSources(
     sources: List<ValueSource>,
 ): List<ParameterViolation> {
     val failures = mutableListOf<ParameterViolation>()
-    for ((index, source) in sources.withIndex()) {
+    for ([index, source] in sources.withIndex()) {
         val pending = specs.filterNot { spec -> spec in lexed.occurrences || spec in values }
         val origin = isolated { ValueOrigin.External(source.name) }
         origin.exceptionOrNull()?.let { cause ->
@@ -160,15 +160,15 @@ private fun settle(
     val resolutions = registry.specs.map { spec ->
         spec.resolve(givenFor(spec, lexed, external), options.sensitiveOnCommandLine) to spec
     }
-    val provided = resolutions.filter { (resolution, _) -> resolution.isProvided }.map { (_, spec) -> spec }
+    val provided = resolutions.filter { [resolution, _] -> resolution.isProvided }.map { [_, spec] -> spec }
     val reported = buildList {
         addAll(lexed.violations)
         addAll(failures)
-        resolutions.flatMapTo(this) { (resolution, _) -> resolution.violations }
+        resolutions.flatMapTo(this) { [resolution, _] -> resolution.violations }
     }
 
     val violations = (reported + groups.violations(provided.toSet())).immutableList()
-    val assignments = resolutions.mapNotNull { (resolution, _) -> resolution.assignment }
+    val assignments = resolutions.mapNotNull { [resolution, _] -> resolution.assignment }
     if (violations.any { violation -> violation.severity == Severity.Error }) {
         throw ParameterException(violations, renderUsage(registry.infos))
     }

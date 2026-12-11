@@ -61,7 +61,7 @@ internal fun utf8At(bytes: ByteArray, index: Int): CodePointRead {
     return utf8Sequence(bytes = bytes, index = index, lead = lead, width = width)
 }
 
-private fun utf8WidthOf(lead: Int): Int = widths.firstOrNull { (range, _) -> lead in range }?.second ?: 0
+private fun utf8WidthOf(lead: Int): Int = widths.firstOrNull { [range, _] -> lead in range }?.second ?: 0
 
 private fun utf8Sequence(bytes: ByteArray, index: Int, lead: Int, width: Int): CodePointRead {
     if (index + width > bytes.size) return CodePointRead(codePoint = CodePointRead.TRUNCATED, width = width)

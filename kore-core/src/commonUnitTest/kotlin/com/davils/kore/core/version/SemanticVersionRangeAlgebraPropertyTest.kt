@@ -215,7 +215,7 @@ class SemanticVersionRangeAlgebraPropertyTest : FunSpec({
         test("keeps intervals apart, or nests one only to name a pre-release the other does not") {
             checkAll(CASES, ranges) { range ->
                 val intervals = range.intervals
-                for ((index, earlier) in intervals.withIndex()) {
+                for ([index, earlier] in intervals.withIndex()) {
                     for (later in intervals.drop(index + 1)) {
                         val isSeparate = isApart(earlier, later) ||
                             isNested(outer = earlier, inner = later) ||

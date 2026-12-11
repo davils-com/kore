@@ -25,14 +25,14 @@ private const val NO_CHOICE_MESSAGE: String = "A choice needs at least one value
 
 internal class AsciiChoices<out T : Any>(choices: List<Pair<String, T>>) {
     private val byFolded: Map<String, T> = buildMap {
-        choices.forEach { (name, value) -> put(asciiLowercase(name), value) }
+        choices.forEach { [name, value] -> put(asciiLowercase(name), value) }
     }
-    val names: List<String> = choices.map { (name, _) -> name }.immutableList()
-    private val reason: String = "is not one of ${choices.joinToString(CHOICE_SEPARATOR) { (name, _) -> name }}"
+    val names: List<String> = choices.map { [name, _] -> name }.immutableList()
+    private val reason: String = "is not one of ${choices.joinToString(CHOICE_SEPARATOR) { [name, _] -> name }}"
 
     init {
         require(choices.isNotEmpty()) { NO_CHOICE_MESSAGE }
-        val ambiguous = choices.map { (name, _) -> name }.filter { name -> isAmbiguous(name, choices) }
+        val ambiguous = choices.map { [name, _] -> name }.filter { name -> isAmbiguous(name, choices) }
         require(ambiguous.isEmpty()) {
             val shown = ambiguous.joinToString(CHOICE_SEPARATOR) { name -> SafeDisplay.quoted(name) }
             "The values of a choice must differ in more than the case of their ASCII letters, but $shown do not"
@@ -44,5 +44,5 @@ internal class AsciiChoices<out T : Any>(choices: List<Pair<String, T>>) {
 
 private fun isAmbiguous(name: String, choices: List<Pair<String, *>>): Boolean {
     val folded = asciiLowercase(name)
-    return choices.count { (other, _) -> asciiLowercase(other) == folded } > 1
+    return choices.count { [other, _] -> asciiLowercase(other) == folded } > 1
 }

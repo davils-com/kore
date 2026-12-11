@@ -102,7 +102,7 @@ public fun TextSnippet.masked(): TextSnippet {
  */
 public fun TextSnippet.render(): String {
     val number = (position.line.toLong() + 1).toString()
-    val (before, marked, after) = SafeDisplay.lineParts(line, highlight)
+    val [before, marked, after] = SafeDisplay.lineParts(line, highlight)
     val lead = CUT_MARK.takeIf { isCutBefore }.orEmpty()
     val tail = CUT_MARK.takeIf { isCutAfter }.orEmpty()
     val gutter = SPACE.toString().repeat(number.length)

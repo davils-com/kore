@@ -39,7 +39,7 @@ internal fun uuidOf(bytes: ByteArray): KotlinUuid? {
 }
 
 internal fun versionOf(uuid: KotlinUuid): UuidVersion? {
-    val (high, low) = uuid.toLongs(::Pair)
+    val [high, low] = uuid.toLongs(::Pair)
     if (low ushr VARIANT_SHIFT != RFC_VARIANT) return null
     val number = (high ushr VERSION_SHIFT and VERSION_MASK).toInt()
     return UuidVersion.entries.firstOrNull { it.number == number }

@@ -140,7 +140,7 @@ public class HostPlatform private constructor(
         private fun systemOf(name: String): OperatingSystem? {
             if (!isComparable(name)) return null
             val lowered = asciiLowercase(name)
-            return systemPrefixes.firstOrNull { (prefix, _) -> lowered.startsWith(prefix) }?.second
+            return systemPrefixes.firstOrNull { [prefix, _] -> lowered.startsWith(prefix) }?.second
         }
 
         private fun architectureOf(name: String): Architecture? {

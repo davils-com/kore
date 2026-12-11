@@ -120,9 +120,9 @@ public fun closeMatches(
     val close = measurable.distinct().mapNotNull { candidate ->
         rated(candidate = candidate, target = target, maxDistance = maxDistance, ignoreCase = ignoreCase)
     }
-    val ranked = close.sortedBy { (_, distance) -> distance }
+    val ranked = close.sortedBy { [_, distance] -> distance }
     val chosen = ranked.take(maxCount)
-    return chosen.map { (candidate, _) -> candidate }.immutableList()
+    return chosen.map { [candidate, _] -> candidate }.immutableList()
 }
 
 private fun rated(candidate: String, target: IntArray, maxDistance: Int, ignoreCase: Boolean): Pair<String, Int>? {

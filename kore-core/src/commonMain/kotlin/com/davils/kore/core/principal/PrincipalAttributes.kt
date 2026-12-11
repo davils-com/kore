@@ -202,7 +202,7 @@ public class PrincipalAttributes private constructor(values: Map<String, String>
          */
         public operator fun invoke(vararg entries: Pair<String, String>): PrincipalAttributes {
             require(entries.size <= Limits.MAX_ATTRIBUTES) { TOO_MANY_MESSAGE }
-            return entries.fold(EMPTY) { attributes, (name, value) -> attributes.with(name = name, value = value) }
+            return entries.fold(EMPTY) { attributes, [name, value] -> attributes.with(name = name, value = value) }
         }
     }
 }

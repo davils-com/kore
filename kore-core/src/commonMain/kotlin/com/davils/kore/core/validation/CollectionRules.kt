@@ -57,8 +57,8 @@ public fun ValidationScope.notEmpty(property: KProperty<*>, items: Collection<*>
 public fun <T, K> ValidationScope.unique(property: KProperty<*>, items: List<T>, key: (T) -> K): Boolean {
     val firstIndices = HashMap<K, Int>()
     val positions = items.mapIndexed { index, item -> IndexedValue(index, firstIndices.getOrPut(key(item)) { index }) }
-    val isUnique = positions.all { (index, first) -> index == first }
-    each(property = property, items = positions) { (index, first) ->
+    val isUnique = positions.all { [index, first] -> index == first }
+    each(property = property, items = positions) { [index, first] ->
         if (index != first) fail(message = "duplicates the entry at index $first", code = ViolationCode.DUPLICATE)
     }
     return isUnique

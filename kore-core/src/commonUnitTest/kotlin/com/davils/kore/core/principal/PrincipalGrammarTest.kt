@@ -267,7 +267,7 @@ class PrincipalGrammarTest : FunSpec({
                 " acme" to PrincipalViolationCodes.SURROUNDING_WHITESPACE,
                 "ac${RIGHT_TO_LEFT_OVERRIDE}me" to PrincipalViolationCodes.INVALID_CHARACTER,
                 tooLong to PrincipalViolationCodes.TOO_LONG,
-            ).forEach { (shown, code) ->
+            ).forEach { [shown, code] ->
                 val violation = refusalOf { principal(ALICE) { tenant = shown } }
 
                 violation.code shouldBe code
@@ -301,7 +301,7 @@ class PrincipalGrammarTest : FunSpec({
             listOf(
                 "Alice${FORGED_LOG_LINE}" to PrincipalViolationCodes.INVALID_CHARACTER,
                 tooLong to PrincipalViolationCodes.TOO_LONG,
-            ).forEach { (shown, code) ->
+            ).forEach { [shown, code] ->
                 val violation = refusalOf { principal(ALICE) { displayName = shown } }
 
                 violation.code shouldBe code

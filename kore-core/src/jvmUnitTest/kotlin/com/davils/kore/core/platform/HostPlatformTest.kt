@@ -51,7 +51,7 @@ private val platformCases: List<List<String>> = listOf(
 
 class HostPlatformTest : FunSpec({
     context("of") {
-        withData(platformCases) { (system, architecture, classifier) ->
+        withData(platformCases) { [system, architecture, classifier] ->
             HostPlatform.of(osName = system, osArch = architecture)?.classifier shouldBe classifier
         }
 

@@ -29,7 +29,7 @@ internal fun stepsOf(rendered: String): List<PathStep> {
 }
 
 private fun stepOf(match: MatchResult): PathStep {
-    val (key, index, name) = match.destructured
+    val [key, index, name] = match.destructured
     val candidates = listOfNotNull(
         key.takeIf { it.isNotEmpty() }?.let(PathStep::Keyed),
         index.takeIf { it.isNotEmpty() }?.let { PathStep.At(it.toInt()) },

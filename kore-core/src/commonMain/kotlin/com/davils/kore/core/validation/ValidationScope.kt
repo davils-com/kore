@@ -186,7 +186,7 @@ public class ValidationScope internal constructor(
      */
     public fun <V> each(property: KProperty<*>, entries: Map<String, V>, block: ValidationScope.(V) -> Unit) {
         val base = prefix.name(property)
-        entries.forEach { (key, value) -> descend(base.key(key)) { block(value) } }
+        entries.forEach { [key, value] -> descend(base.key(key)) { block(value) } }
     }
 
     /**

@@ -114,7 +114,7 @@ private fun shouldBeShortestOf(decimal: ShortestDecimal, value: Double) {
 
 class ShortestDecimalTest : FunSpec({
     context("of") {
-        samples.forEach { (value, scientific, plain) ->
+        samples.forEach { [value, scientific, plain] ->
             test("writes $scientific with the same digits on every target") {
                 val decimal = ShortestDecimal.of(value)
 

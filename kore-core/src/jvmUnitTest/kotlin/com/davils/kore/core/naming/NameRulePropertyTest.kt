@@ -57,7 +57,7 @@ class NameRulePropertyTest : FunSpec({
     context("a name rule") {
         test("accepts exactly what the regular expression it replaces accepts") {
             checkAll(iterations = ITERATIONS, genA = candidates) { text ->
-                oracles.forEach { (rule, regex) -> rule.matches(text) shouldBe regex.matches(text) }
+                oracles.forEach { [rule, regex] -> rule.matches(text) shouldBe regex.matches(text) }
             }
         }
     }

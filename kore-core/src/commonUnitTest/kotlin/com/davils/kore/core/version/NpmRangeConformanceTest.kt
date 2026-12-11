@@ -142,7 +142,7 @@ private val refused: List<String> = listOf(
 )
 
 private fun expectDesugaring(table: List<Pair<String, String>>) {
-    for ((shorthand, desugared) in table) {
+    for ([shorthand, desugared] in table) {
         withClue("$shorthand should mean $desugared") { range(shorthand) shouldBe range(desugared) }
     }
 }
@@ -162,13 +162,13 @@ class NpmRangeConformanceTest : FunSpec({
 
     context("the canonical form") {
         test("renders each range as its one interval form") {
-            for ((written, rendered) in canonical) {
+            for ([written, rendered] in canonical) {
                 withClue(written) { range(written).toString() shouldBe rendered }
             }
         }
 
         test("reads back to an equal range") {
-            for ((written, _) in canonical) {
+            for ([written, _] in canonical) {
                 val range = range(written)
                 withClue(written) { range(range.toString()) shouldBe range }
             }

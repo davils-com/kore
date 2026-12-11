@@ -27,7 +27,7 @@ internal class MaskedEnvironment(
     private val namesByFolded: Map<String, String> = foldedNamesOf(source.keys)
 
     override val entries: Set<Map.Entry<String, String>> =
-        variables.map { (name, value) -> MaskedEntry(key = name, value = value) }.immutableSet()
+        variables.map { [name, value] -> MaskedEntry(key = name, value = value) }.immutableSet()
 
     override fun get(key: String): String? = variables[storedName(key)]
 

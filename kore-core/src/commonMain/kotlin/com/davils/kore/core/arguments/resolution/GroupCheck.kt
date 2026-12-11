@@ -33,7 +33,7 @@ internal class GroupCheck(
         }
 
     private fun dependencyViolations(provided: Set<ParameterSpec<*, *>>): List<ParameterViolation> =
-        dependencies.mapNotNull { (subject, required) ->
+        dependencies.mapNotNull { [subject, required] ->
             val missing = required.filterNot { spec -> spec in provided }
             val violation = ParameterViolation.MissingDependency(subject.info, missing.map { spec -> spec.info })
             violation.takeIf { subject in provided && missing.isNotEmpty() }

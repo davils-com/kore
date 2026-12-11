@@ -104,5 +104,5 @@ internal class ShortTokenReader(matches: Map<String, NameMatch>) {
 
 private fun lettersOf(matches: Map<String, NameMatch>): Map<Char, NameMatch> {
     val shortNames = matches.filterKeys { name -> name.length == SHORT_NAME_LENGTH }
-    return shortNames.mapKeys { (name, _) -> name.last() }
+    return shortNames.mapKeys { [name, _] -> name.last() }
 }

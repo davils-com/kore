@@ -32,7 +32,7 @@ internal const val CLASS_PATH: String = "java.class.path"
 fun main(arguments: Array<String>) {
     val collecting = CollectingLogger(LogLevel.Off)
     val loggers = mapOf(BELOW_THRESHOLD to collecting, LOGGING_NOTHING to Logger.None)
-    val (kind, result) = arguments
+    val [kind, result] = arguments
     val logger = loggers.getValue(kind)
     val diagnostics = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean::class.java)
     val escapeAnalysis = diagnostics.getVMOption(ESCAPE_ANALYSIS)

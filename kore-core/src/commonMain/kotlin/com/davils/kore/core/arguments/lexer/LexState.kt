@@ -78,7 +78,7 @@ internal class LexState(private val knownNames: Set<String>, private val options
     }
 
     fun result(rest: List<String>): LexResult = LexResult(
-        occurrences = occurrences.mapValues { (_, given) -> given.rawValues() },
+        occurrences = occurrences.mapValues { [_, given] -> given.rawValues() },
         unknown = readOnlyCopy(unknown),
         unknownNames = readOnlyCopy(unknownNames),
         rest = readOnlyCopy(rest),

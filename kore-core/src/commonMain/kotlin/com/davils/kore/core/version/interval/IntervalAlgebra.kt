@@ -32,7 +32,7 @@ private val byFirst: Comparator<VersionInterval> = compareBy(versionsWithNullFir
 private val canonicalOrder: Comparator<VersionInterval> =
     byFirst.thenBy(VersionInterval::isStartExclusive).thenBy(versionsWithNullLast, VersionInterval::end)
 private val sidesByFirst: Comparator<Pair<Int, VersionInterval>> =
-    compareBy(versionsWithNullFirst) { (_, interval) -> interval.first }
+    compareBy(versionsWithNullFirst) { [_, interval] -> interval.first }
 
 internal fun normalized(intervals: List<VersionInterval>): List<VersionInterval> {
     val sorted = intervals.sortedWith(byFirst)
@@ -49,7 +49,7 @@ internal fun intersection(left: List<VersionInterval>, right: List<VersionInterv
     val sides = left.map { interval -> LEFT to interval } + right.map { interval -> RIGHT to interval }
     val open = List(SIDES) { mutableListOf<VersionInterval>() }
     val overlaps = mutableListOf<VersionInterval>()
-    for ((side, next) in sides.sortedWith(sidesByFirst)) {
+    for ([side, next] in sides.sortedWith(sidesByFirst)) {
         val point = next.first
         for (active in open) active.removeAll { interval -> isEndedBy(interval, point) }
         open[RIGHT - side].mapNotNullTo(overlaps) { other -> overlap(first = other, second = next) }

@@ -51,7 +51,7 @@ private const val LONGEST: Int = Limits.MAX_VERSION_LENGTH
 private val numberedLabel: String = "a".repeat(NUMBERED_LABEL_LENGTH)
 
 private fun expectSteps(steps: List<Pair<String, String>>, step: (SemanticVersion) -> SemanticVersion) {
-    for ((from, to) in steps) {
+    for ([from, to] in steps) {
         withClue(from) { step(version(from)) shouldBe version(to) }
     }
 }

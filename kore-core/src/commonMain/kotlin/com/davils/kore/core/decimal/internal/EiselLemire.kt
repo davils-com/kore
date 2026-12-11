@@ -51,7 +51,7 @@ private fun boundaryOf(power: Int, significand: ULong): Approximation? {
 private fun productApproximationOf(power: Int, significand: ULong): Approximation {
     val leadingZeros = significand.countLeadingZeroBits()
     val normalized = significand shl leadingZeros
-    val (low, high) = productOf(power, normalized)
+    val [low, high] = productOf(power, normalized)
     val isSafe = low != ULong.MAX_VALUE || power in SAFE_SMALLEST_POWER..SAFE_LARGEST_POWER
     val upperBit = (high shr WORD_BITS - 1).toInt()
     val mantissa = high shr upperBit + PRECISION_SHIFT

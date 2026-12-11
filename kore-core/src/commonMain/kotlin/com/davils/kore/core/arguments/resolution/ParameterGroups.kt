@@ -41,7 +41,7 @@ internal class ParameterGroups(private val schemaName: String) {
         }
         return GroupCheck(
             exclusive = exclusiveGroups.map { group -> group.map(byName::getValue) },
-            dependencies = dependencies.map { (name, required) ->
+            dependencies = dependencies.map { [name, required] ->
                 byName.getValue(
                     name,
                 ) to required.map(byName::getValue)
@@ -50,7 +50,7 @@ internal class ParameterGroups(private val schemaName: String) {
     }
 
     private fun references(): List<String> {
-        val dependent = dependencies.flatMap { (name, required) -> listOf(name) + required }
+        val dependent = dependencies.flatMap { [name, required] -> listOf(name) + required }
         return exclusiveGroups.flatten() + dependent
     }
 }

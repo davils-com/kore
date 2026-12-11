@@ -85,12 +85,12 @@ private fun even(bits: Long): Long = bits + (bits and 1L)
 class DecimalReadingTest : FunSpec({
     context("readDecimal") {
         test("rounds the hard cases to the nearest double, ties to even") {
-            hardCases.forEach { (text, expected) -> hexOf(readDecimal(text)) shouldBe expected }
+            hardCases.forEach { [text, expected] -> hexOf(readDecimal(text)) shouldBe expected }
         }
 
         test("rounds the exact midpoint between two doubles to the even one") {
             checkAll(CASES, magnitudeBits) { bits ->
-                val (digits, scale) = midpointAbove(bits)
+                val [digits, scale] = midpointAbove(bits)
 
                 readDecimal("${digits}e$scale").toRawBits() shouldBe even(bits)
                 readDecimal("-${digits}e$scale").toRawBits() shouldBe (even(bits) or Long.MIN_VALUE)
@@ -99,7 +99,7 @@ class DecimalReadingTest : FunSpec({
 
         test("rounds a value just beside the midpoint to the nearer double") {
             checkAll(CASES, magnitudeBits) { bits ->
-                val (digits, scale) = midpointAbove(bits)
+                val [digits, scale] = midpointAbove(bits)
 
                 readDecimal("${digits}1e${scale - 1}").toRawBits() shouldBe bits + 1L
                 readDecimal("${decremented(digits)}9e${scale - 1}").toRawBits() shouldBe bits
