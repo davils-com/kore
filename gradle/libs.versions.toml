@@ -2,7 +2,7 @@
 kotlin = "2.5.0"
 kreate = "5.9.2"
 coroutines = "1.11.0"
-atomicfu = "0.32.1"
+atomicfu = "0.33.0"
 serialization = "1.13.0"
 
 # classpath patches to fix vulnerabilities
