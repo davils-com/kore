@@ -37,13 +37,17 @@ import kotlin.reflect.KProperty
  */
 public fun ValidationScope.dataSize(property: KProperty<*>, text: String): DataSize? =
     when (val reading = readDataSize(text)) {
-        is Outcome.Success -> reading.value
+        is Outcome.Success -> {
+            reading.value
+        }
 
-        is Outcome.Failure -> reject(
-            property = property,
-            message = "is not a data size such as 64 MiB: it ${reading.failure}",
-            code = SizeViolationCodes.INVALID_SIZE,
-        )
+        is Outcome.Failure -> {
+            reject(
+                property = property,
+                message = "is not a data size such as 64 MiB: it ${reading.failure}",
+                code = SizeViolationCodes.INVALID_SIZE,
+            )
+        }
     }
 
 /**

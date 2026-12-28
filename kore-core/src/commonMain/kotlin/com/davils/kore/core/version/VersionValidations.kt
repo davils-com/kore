@@ -37,13 +37,17 @@ import kotlin.reflect.KProperty
  */
 public fun ValidationScope.semanticVersion(property: KProperty<*>, text: String): SemanticVersion? =
     when (val reading = readVersion(text)) {
-        is Outcome.Success -> reading.value
+        is Outcome.Success -> {
+            reading.value
+        }
 
-        is Outcome.Failure -> reject(
-            property = property,
-            message = "is not a semantic version: it ${reading.failure}",
-            code = VersionViolationCodes.INVALID_VERSION,
-        )
+        is Outcome.Failure -> {
+            reject(
+                property = property,
+                message = "is not a semantic version: it ${reading.failure}",
+                code = VersionViolationCodes.INVALID_VERSION,
+            )
+        }
     }
 
 /**

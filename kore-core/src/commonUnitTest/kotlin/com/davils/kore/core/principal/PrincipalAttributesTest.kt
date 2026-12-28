@@ -46,7 +46,7 @@ private const val UNSAFE_MESSAGE: String =
     "must not contain a control, format, private-use, unassigned or invisible character"
 
 private val attributesOf: (Array<out Pair<String, String>>) -> PrincipalAttributes =
-    PrincipalAttributes.Companion::invoke
+    PrincipalAttributes::invoke
 
 private fun claims(count: Int): Array<Pair<String, String>> = Array(count) { index -> "claim-${index + 1}" to "$index" }
 

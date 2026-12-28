@@ -76,11 +76,13 @@ private fun readComparator(text: String): RangeReading {
     val operator = Operator.entries.firstOrNull { candidate -> text.startsWith(candidate.symbol) }
     val operand = text.removePrefix(operator?.symbol.orEmpty())
     return when (val reading = readPartial(operand)) {
-        is Outcome.Success -> Outcome.Success(
-            listOfNotNull(intervalFor(operator ?: Operator.Equal, reading.value)),
-        )
+        is Outcome.Success -> {
+            Outcome.Success(listOfNotNull(intervalFor(operator ?: Operator.Equal, reading.value)))
+        }
 
-        is Outcome.Failure -> comparatorRefusal(reading.failure)
+        is Outcome.Failure -> {
+            comparatorRefusal(reading.failure)
+        }
     }
 }
 
