@@ -105,7 +105,8 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   `isolated` when it cannot suspend and through `attempted` when it can, never through a bare `runCatching`, which
   swallows cancellations.
   The grammar of a name is checked by a `NameRule` or a hand-written scanner, never by a `Regex`, whose engine differs
-  between the JVM and Wasm and may backtrack. A result with a typed failure is an `Outcome`, waiting for admitted work goes through an
+  between the JVM and Wasm and may backtrack. A result with a typed failure is an `Outcome`, code that refuses
+  with an exception of its own becomes one through `outcomeOf`, waiting for admitted work goes through an
   `AdmissionGate`, the importance of work under load is a `Criticality`, and a duplicate check uses `duplicates`. A copy of one of them is refactored onto it.
 - **Nothing global.** No mutable singletons, no static configuration, no threads or timers of the library's own. The
   one sanctioned exception is the process-wide monotonic state of `UuidV7Generator`, documented in its KDoc.

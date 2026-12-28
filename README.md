@@ -144,6 +144,7 @@ val limit = 64.mebibytes
 val loaded = attempted { plugin.load() }          // a Result; passes on only the caller's own cancellation
 val shown = isolated { formatter.format(event) }  // code that cannot suspend; contains every cancellation
 val port: Outcome<Int, String> = readPort(text)   // Success or Failure, with a typed failure
+val store = outcomeOf({ refusal: StoreException -> refusal.failure }) { open(name) }   // only this exception fails
 val id = NameRule.QUALIFIED.requireValid(text, kind = "plugin id")
 val hint = closestMatch("--prot", listOf("--port", "--host"))   // "--port"
 ```
