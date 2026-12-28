@@ -1,5 +1,6 @@
 // Klib ABI Dump
 // Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Alias: native => [linuxX64, macosArm64, mingwX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -1788,3 +1789,26 @@ final suspend fun <#A: kotlin/Any?> com.davils.kore.core.principal/withPrincipal
 final suspend fun com.davils.kore.core.principal/currentPrincipal(): com.davils.kore.core.principal/Principal? // com.davils.kore.core.principal/currentPrincipal|currentPrincipal(){}[0]
 final suspend fun com.davils.kore.core.principal/requirePrincipal(): com.davils.kore.core.principal/Principal // com.davils.kore.core.principal/requirePrincipal|requirePrincipal(){}[0]
 final suspend inline fun <#A: kotlin/Any?> com.davils.kore.core.failure/attempted(kotlin/Function0<#A>): kotlin/Result<#A> // com.davils.kore.core.failure/attempted|attempted(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final value class com.davils.kore.core.platform/NativeResult { // com.davils.kore.core.platform/NativeResult|null[0]
+    final val errorCode // com.davils.kore.core.platform/NativeResult.errorCode|{}errorCode[0]
+        final fun <get-errorCode>(): kotlin/Long // com.davils.kore.core.platform/NativeResult.errorCode.<get-errorCode>|<get-errorCode>(){}[0]
+    final val isSuccess // com.davils.kore.core.platform/NativeResult.isSuccess|{}isSuccess[0]
+        final fun <get-isSuccess>(): kotlin/Boolean // com.davils.kore.core.platform/NativeResult.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
+    final val value // com.davils.kore.core.platform/NativeResult.value|{}value[0]
+        final fun <get-value>(): kotlin/Long // com.davils.kore.core.platform/NativeResult.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kore.core.platform/NativeResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kore.core.platform/NativeResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kore.core.platform/NativeResult.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kore.core.platform/NativeResult.Companion|null[0]
+        final fun failure(kotlin/Long): com.davils.kore.core.platform/NativeResult // com.davils.kore.core.platform/NativeResult.Companion.failure|failure(kotlin.Long){}[0]
+        final fun fromEncoded(kotlin/Long): com.davils.kore.core.platform/NativeResult // com.davils.kore.core.platform/NativeResult.Companion.fromEncoded|fromEncoded(kotlin.Long){}[0]
+        final fun success(kotlin/Long): com.davils.kore.core.platform/NativeResult // com.davils.kore.core.platform/NativeResult.Companion.success|success(kotlin.Long){}[0]
+    }
+}
+
+// Targets: [native]
+final suspend fun <#A: kotlin/Any?> com.davils.kore.core.concurrency/blocking(kotlinx.coroutines/CoroutineDispatcher, kotlin/Function0<kotlin/Unit>, kotlin/Function1<#A, kotlin/Unit> = ..., kotlin/Function0<#A>): #A // com.davils.kore.core.concurrency/blocking|blocking(kotlinx.coroutines.CoroutineDispatcher;kotlin.Function0<kotlin.Unit>;kotlin.Function1<0:0,kotlin.Unit>;kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]

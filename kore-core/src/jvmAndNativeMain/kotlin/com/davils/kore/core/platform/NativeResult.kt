@@ -17,6 +17,7 @@
 package com.davils.kore.core.platform
 
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlin.jvm.JvmInline
 
 /**
  * The outcome of a native call encoded in one [Long]: zero or more is a success carrying that value, a negative

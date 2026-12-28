@@ -25,9 +25,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 
@@ -36,17 +36,19 @@ private const val ABANDONED_MESSAGE: String = "The blocking call finished after 
 private const val FOREIGN_MESSAGE: String =
     "The blocking call ended in a cancellation that did not come from the cancellation of its caller"
 
+@OptIn(ExperimentalAtomicApi::class)
 @DavilsInternal
 internal class BlockingCall<T>(
     private val onCancel: () -> Unit,
     private val onDiscard: (T) -> Unit,
     private val call: () -> T,
 ) {
-    private val phase: AtomicInteger = AtomicInteger(BlockingState.Pending.ordinal)
+    private val phase: AtomicInt = AtomicInt(BlockingState.Pending.ordinal)
     private val produced: AtomicReference<Result<T>?> = AtomicReference(null)
-    private val failures: ConcurrentLinkedQueue<Throwable> = ConcurrentLinkedQueue()
+    private val lock: Guard = guard()
+    private val failures: MutableList<Throwable> = mutableListOf()
 
-    val state: BlockingState get() = BlockingState.entries[phase.get()]
+    val state: BlockingState get() = BlockingState.entries[phase.load()]
 
     suspend fun awaitOn(dispatcher: CoroutineDispatcher): T =
         settlingCancellation({ cancellation -> settled(cancellation, !currentCoroutineContext().isActive) }) {
@@ -84,11 +86,12 @@ internal class BlockingCall<T>(
     private fun settled(cancellation: CancellationException, isCallerCancelled: Boolean): Throwable {
         discardUnclaimed()
         if (!isCallerCancelled) return IllegalStateException(FOREIGN_MESSAGE, cancellation)
-        return failures.firstOrNull { failure -> failure is Error } ?: carrying(cancellation)
+        val collected = lock.locked { failures.toList() }
+        return collected.firstOrNull { failure -> failure is Error } ?: carrying(cancellation, collected)
     }
 
-    private fun carrying(cancellation: CancellationException): CancellationException {
-        val attached = failures.filter { failure -> failure !== cancellation }
+    private fun carrying(cancellation: CancellationException, collected: List<Throwable>): CancellationException {
+        val attached = collected.filter { failure -> failure !== cancellation }
         if (attached.isEmpty()) return cancellation
         val own = CancellationException(cancellation.message, cancellation)
         attached.forEach(own::addSuppressed)
@@ -96,17 +99,17 @@ internal class BlockingCall<T>(
     }
 
     private fun delivered(outcome: Result<T>): T {
-        if (outcome.isSuccess) produced.set(outcome)
+        if (outcome.isSuccess) produced.store(outcome)
         return outcome.getOrThrow()
     }
 
     private fun abandon(outcome: Result<T>) {
-        outcome.onFailure(failures::add)
+        outcome.onFailure(::recorded)
         outcome.onSuccess(::discard)
     }
 
     private fun discardUnclaimed() {
-        val unclaimed = produced.getAndSet(null) ?: return
+        val unclaimed = produced.exchange(null) ?: return
         unclaimed.onSuccess(::discard)
     }
 
@@ -115,11 +118,15 @@ internal class BlockingCall<T>(
     }
 
     private fun guarded(action: () -> Unit) {
-        runCatching(action).onFailure(failures::add)
+        runCatching(action).onFailure(::recorded)
+    }
+
+    private fun recorded(failure: Throwable) {
+        lock.locked { failures.add(failure) }
     }
 
     private fun transition(from: BlockingState, to: BlockingState): Boolean =
-        phase.compareAndSet(from.ordinal, to.ordinal)
+        phase.compareAndSet(expectedValue = from.ordinal, newValue = to.ordinal)
 }
 
 private inline fun <R> settlingCancellation(settle: (CancellationException) -> Throwable, block: () -> R): R {

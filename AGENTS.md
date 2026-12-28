@@ -29,7 +29,9 @@ of its operating system. The Kotlin/Native toolchain is resolved, verified and i
 
 - Code lives in `src/commonMain/kotlin` unless it needs the JVM. What only the JVM can offer, such as files, paths,
   URIs, threads, native libraries and the types of the JDK, lives in `src/jvmMain/kotlin`; a member of a common class
-  that needs a JDK type becomes an extension function there.
+  that needs a JDK type becomes an extension function there. What needs threads but not the JDK, such as `blocking` and
+  `NativeResult`, lives in `src/jvmAndNativeMain/kotlin`, the source set that `sharedSourceSets { jvmAndNative }` of
+  Kreate adds; Wasm never sees it.
 - A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
   `<Role>.wasmJs.kt` and `<Role>.native.kt` in `src/nativeMain/kotlin`. What differs between the operating systems
   hides behind an `internal expect fun` in `<Role>.native.kt` with its `actual` in `<Role>.linux.kt`,
@@ -155,7 +157,8 @@ the attributes of principals. Kore is built so that a mistake of a caller fails 
 - One `context` per behaviour or function; test names read as sentences.
 - Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in the package of the code they test,
   even when that package holds a single test. A test that needs the JVM, through reflection, threads, files, Java
-  serialization or a JDK type, lives in `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can. A fixture lives in the `fixture` folder of the only subpackage that uses it, or in the shared `fixture` folder
+  serialization or a JDK type, lives in `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can. A
+  test of code in `jvmAndNativeMain` lives in `src/jvmAndNativeUnitTest/kotlin`. A fixture lives in the `fixture` folder of the only subpackage that uses it, or in the shared `fixture` folder
   of the area; a `fixture` folder holds at least two files, so a lone fixture lives next to the tests that use it.
   `src/test` is rejected by the build.
 - Property tests with adversarial generators for every parser and every security invariant.

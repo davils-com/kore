@@ -27,9 +27,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * The call runs at most once. As long as the caller is not cancelled, `blocking` returns the result of the call or
  * throws its exception, and neither [onCancel] nor [onDiscard] is invoked. Only a [CancellationException] that does
  * not come from the cancellation of the caller is treated differently, whether the call threw it, as
- * [java.util.concurrent.Future.get] does for a cancelled future, or [dispatcher] refused the call, for example after
- * it was closed: `blocking` never throws it as it is, because the caller would take it for its own cancellation and
- * drop the failure silently, but throws an [IllegalStateException] with it as the cause.
+ * `java.util.concurrent.Future.get` does for a cancelled future on the JVM, or [dispatcher] refused the call, for
+ * example after it was closed: `blocking` never throws it as it is, because the caller would take it for its own
+ * cancellation and drop the failure silently, but throws an [IllegalStateException] with it as the cause.
  *
  * When the caller is cancelled, `blocking` throws a [CancellationException], and what else happens depends on how far
  * the call got:

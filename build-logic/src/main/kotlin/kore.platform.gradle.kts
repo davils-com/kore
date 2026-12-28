@@ -45,6 +45,11 @@ kreate {
                 wasmJs = setOf(WebEnvironment.NODE)
                 native = setOf(NativeTarget.LINUX_X64, NativeTarget.MACOS_ARM64, NativeTarget.MINGW_X64)
             }
+
+            sharedSourceSets {
+                jvmAndNative = true
+                posix = true
+            }
         }
 
         jvm {

@@ -20,8 +20,9 @@ under Node.js and runs in the browser as well. The native targets cover Linux on
 Windows on x86_64; on the native targets `kore-core` also depends on `atomicfu` of kotlinx, for its reentrant lock.
 
 A few parts exist on the JVM only, because they are built on the JDK: the converters `Converters.path`,
-`Converters.file` and `Converters.uri`, the conversion between `Uuid` and `java.util.UUID`, `blocking`,
-`NativeLibrary` and `HostPlatform`. Everything else is common code and behaves the same on every target.
+`Converters.file` and `Converters.uri`, the conversion between `Uuid` and `java.util.UUID`, `NativeLibrary` and
+`HostPlatform`. `blocking` and `NativeResult` exist on the JVM and on the native targets, because Wasm has no threads to
+block. Everything else is common code and behaves the same on every target.
 
 ## Installation
 
