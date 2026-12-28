@@ -26,6 +26,10 @@ package com.davils.kore.core
  * entry counts, as for [processVariable]. The map is taken once, when the function is called, so later changes of the
  * environment do not show in it, and it is safe to share between threads.
  *
+ * On Windows, whose variables have no case, the map finds a name in any case, so `environment["Path"]` and
+ * `environment["PATH"]` give the same value; its keys keep the case the system reports. Everywhere else a name is
+ * found only as it is written.
+ *
  * Environment variables often hold secrets, such as tokens and passwords. Printing `System.getenv()` reveals every one
  * of them, so the `toString` of this map, and of each of its entries, shows the names, in alphabetical order, and
  * `****` in place of every value. A value read with `get` is returned as it is, and whoever shows it keeps it out of

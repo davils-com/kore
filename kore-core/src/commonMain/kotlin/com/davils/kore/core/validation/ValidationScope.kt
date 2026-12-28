@@ -60,7 +60,8 @@ public class ValidationScope internal constructor(
      *
      * @param message what is wrong, such as `must not be blank`; text from the validated input may be part of it and
      * is escaped when shown, but a secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @since 1.0.0
      */
     public fun fail(message: String, code: ViolationCode = defaultCode) {
@@ -73,7 +74,8 @@ public class ValidationScope internal constructor(
      * @param property the property that is wrong; only its name is used.
      * @param message what is wrong, such as `must not be blank`; text from the validated input may be part of it and
      * is escaped when shown, but a secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @since 1.0.0
      */
     public fun fail(property: KProperty<*>, message: String, code: ViolationCode = defaultCode) {
@@ -87,7 +89,8 @@ public class ValidationScope internal constructor(
      *
      * @param message what is wrong; text from the validated input may be part of it and is escaped when shown, but a
      * secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @return `null`, always.
      * @since 2.1.0
      */
@@ -103,7 +106,8 @@ public class ValidationScope internal constructor(
      * @param property the property that is wrong; only its name is used.
      * @param message what is wrong; text from the validated input may be part of it and is escaped when shown, but a
      * secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @return `null`, always.
      * @since 2.1.0
      */
@@ -117,7 +121,8 @@ public class ValidationScope internal constructor(
      *
      * @param message what is questionable; text from the validated input may be part of it and is escaped when shown,
      * but a secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @since 1.0.0
      */
     public fun warn(message: String, code: ViolationCode = defaultCode) {
@@ -130,7 +135,8 @@ public class ValidationScope internal constructor(
      * @param property the property that is questionable; only its name is used.
      * @param message what is questionable; text from the validated input may be part of it and is escaped when shown,
      * but a secret must never be.
-     * @param code the stable name of the kind of problem; [ViolationCode.INVALID] unless given.
+     * @param code the stable name of the kind of problem; unless given, the default of the scope, which is
+     * `ParameterViolationCodes.VALIDATION_FAILED` in the rules of a parameter and [ViolationCode.INVALID] elsewhere.
      * @since 1.0.0
      */
     public fun warn(property: KProperty<*>, message: String, code: ViolationCode = defaultCode) {

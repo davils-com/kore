@@ -12,7 +12,7 @@ Kore is the foundation library of Davils: small, strict building blocks for Kotl
 
 Kore is a Kotlin Multiplatform library for the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`, and
 is written for Kotlin 2.4 or newer.
-Besides the Kotlin standard library (2.4.21 or newer) `kore-core` has a single runtime dependency,
+Besides the Kotlin standard library (2.5.0 or newer) `kore-core` has a single runtime dependency,
 `kotlinx-coroutines-core`; `kore-serialization` adds `kotlinx-serialization-core`, and `kore-kheck` needs nothing
 but `kore-core`.
 On the JVM it requires JDK 25, and `kore-core` is a named Java module, `com.davils.kore.core`. On Wasm it is tested

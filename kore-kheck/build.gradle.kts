@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The logging API of the Davils libraries: the logger, its levels and names, and the typed " +
-            "events, fields, markers and values a library logs, for the JVM and WebAssembly."
+            "events, fields, markers and values a library logs, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

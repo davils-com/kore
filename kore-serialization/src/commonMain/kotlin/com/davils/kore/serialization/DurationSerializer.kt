@@ -28,7 +28,7 @@ import kotlin.time.Duration
  * The built-in serializer of kotlinx-serialization writes ISO-8601, such as `PT1H30M`, which few people read at a
  * glance in a configuration file. This one writes what `Duration.toString` writes and reads what `Duration.parse`
  * reads, the ISO form included, the same text that the duration converter of Kore's command line reads. A text must
- * be printable ASCII and at most [Limits.MAX_NUMERIC_TEXT_LENGTH] characters long, and a fraction of more than fifteen
+ * be printable ASCII and at most [Limits.MAX_NUMERIC_TEXT_LENGTH] characters long, and a fraction of more than thirteen
  * digits on days, hours or minutes is refused, because the standard library rounds it differently on each target. An
  * infinite duration is refused both ways, because a configuration that waits forever is a mistake more often than an
  * intention; a negative one is read as it is, and whether it is valid is for a validation to decide.

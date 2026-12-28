@@ -33,7 +33,9 @@ private const val FOREIGN_MESSAGE: String =
  *   `StackOverflowError`, after which the virtual machine cannot be trusted to continue, and an
  *   `InterruptedException`, for which the interrupt flag of the current thread is set again before it is thrown, so
  *   that the thread stays interrupted. On WebAssembly there is no such failure: a trap of the engine, such as an
- *   exhausted stack, ends the program without ever reaching Kotlin code.
+ *   exhausted stack, ends the program without ever reaching Kotlin code. On the native targets no failure counts as
+ *   one of the platform either, so every throwable but a [CancellationException] returns normally there, an
+ *   `OutOfMemoryError` included.
  *
  * Every other throwable returns normally, every other [Error] included: a `LinkageError` of a missing or broken
  * class, an [AssertionError] or a [NotImplementedError] is a failure of the code that threw it, and a caller that
@@ -71,8 +73,9 @@ public fun Throwable.rethrowIfFatal() {
  * coroutine either.
  *
  * The failures of the platform pass through as [rethrowIfFatal] describes: on the JVM a `VirtualMachineError`, and an
- * `InterruptedException` with the interrupt flag of the thread set again. Every other throwable, every [Error] that is
- * no failure of the platform included, becomes a failed result as it was thrown.
+ * `InterruptedException` with the interrupt flag of the thread set again; on WebAssembly and on the native targets
+ * there are none. Every other throwable, every [Error] that is no failure of the platform included, becomes a failed
+ * result as it was thrown.
  *
  * [block] is `crossinline`, so the compiler refuses a call of a suspending function in it; foreign code that suspends
  * runs through [attempted]. A cancellation that [block] throws is contained even while the calling coroutine is being

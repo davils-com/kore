@@ -56,9 +56,9 @@ import com.davils.kore.core.arguments.declaration.valueParameter
  * loading has started.
  *
  * A `default` is trusted code and is not read from text, but it is checked when the schema is loaded: every validation
- * rule of the parameter runs on it, and the converters of URIs, durations, choices and paths also convert its text form
- * again, so a default that breaks a declared constraint refuses the load. The default of a sensitive parameter is
- * listed as `****`.
+ * rule of the parameter runs on it, and the converters of URIs, durations, data sizes, choices and paths also convert
+ * its text form again, so a default that breaks a declared constraint refuses the load. The default of a sensitive
+ * parameter is listed as `****`.
  *
  * @since 1.0.0
  */
