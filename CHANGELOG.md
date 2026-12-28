@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.5.0 - 2026-12-28
+
+Kore offers its bridge to blocking calls on Kotlin/Native, normalises Unicode with the same result on every target and
+turns an exception of one type into an `Outcome`.
+
+### Added
+
+- **`outcomeOf` turns the exception a block refuses with into a failure.** `outcomeOf({ refusal: StoreException ->
+  refusal.failure }) { store.open(name) }` gives an `Outcome` and replaces the `try` and `catch` that several Davils
+  libraries wrote by hand. Every other throwable is thrown on, and so are a cancellation and a failure of the platform
+  even where the named type is a supertype of them.
+- **`blocking` and `NativeResult` on Kotlin/Native.** Both `@DavilsInternal` declarations of `kore-core` are now
+  published for `linuxX64`, `macosArm64` and `mingwX64` as well, with the guarantees they give on the JVM: `onCancel`
+  at most once, `onDiscard` for a result nobody receives and every failure attached to the cancellation. Their API and
+  behaviour on the JVM are unchanged ([#7](https://github.com/davils-com/kore/issues/7)).
+- **`UnicodeNormalization` brings text into NFC and NFD on every target.** The new `@DavilsInternal` object of
+  `kore-core` offers `composed`, `decomposed`, `isComposed` and `isDecomposed`. It gives the results of
+  `java.text.Normalizer` of the JDK Kore is built on, returns early on text that is normalised already, and takes time
+  close to the length of the text even for a long run of unordered combining marks. A text of more than
+  `Limits.MAX_NORMALIZED_TEXT_LENGTH`, 1,048,576 characters, is refused
+  ([#2](https://github.com/davils-com/kore/issues/2)).
+
+### Changed
+
+- The native targets of `kore-core` build on `atomicfu` 0.33.0 instead of 0.32.1.
+- Kore is built with Kreate 5.12.2. The JVM variants of every module now declare `org.gradle.jvm.version` 25, so Gradle
+  refuses Kore on an older JDK when it resolves the dependencies and not at run time.
+- Linux and macOS read the environment of the process through the same code. What `processEnvironment` and
+  `processVariable` return is unchanged ([#8](https://github.com/davils-com/kore/issues/8)).
+
+### Fixed
+
+- **The documentation says what Kore does.** The README names 2.5.0 as the oldest Kotlin standard library, and the
+  description of `kore-kheck` names Kotlin/Native. The KDoc of `DurationSerializer` names the limit of thirteen digits,
+  that of `ValidationScope` the code a rule of a parameter reports by default, that of `ParameterDeclarations` the data
+  sizes among the defaults it checks, that of `rethrowIfFatal` and `isolated` the native targets, and that of
+  `processEnvironment` that Windows finds a name in any case
+  ([#4](https://github.com/davils-com/kore/issues/4), [#5](https://github.com/davils-com/kore/issues/5)).
+
 ## 3.4.1 - 2026-12-11
 
 ### Changed
