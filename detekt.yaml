@@ -32,6 +32,7 @@ comments:
       - '**/integrationTest/**'
       - '**/commonUnitTest/**'
       - '**/jvmUnitTest/**'
+      - '**/jvmAndNativeUnitTest/**'
       - '**/commonIntegrationTest/**'
       - '**/jvmIntegrationTest/**'
     searchInNestedClass: true
@@ -54,7 +55,7 @@ comments:
     active: true
   DocumentationOverPrivateProperty:
     active: true
-  # Detekt 2.0.0-alpha.6 reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
+  # Detekt reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateIsRegex: false
@@ -110,17 +111,30 @@ ktlint:
   SpacingAroundSquareBrackets:
     active: false
 
+coroutines:
+  # The rule asks exceptions with fields to implement StackTraceRecoverable, an experimental API, and AGENTS.md keeps
+  # experimental API out of every public signature. The fields carry the typed failure, which a recovered copy without
+  # them would lose.
+  MissingStackTraceRecoverable:
+    active: false
+
 potential-bugs:
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
+  # A platform hashes the name it is made of, a log event leaves out its cause, whose hashCode is foreign code, and a
+  # list of log values keeps its hash code. All keep the contract of equals and hashCode, which this rule cannot tell.
+  EqualsWithHashCodeUseSameFields:
+    active: false
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+standard-library:
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:
