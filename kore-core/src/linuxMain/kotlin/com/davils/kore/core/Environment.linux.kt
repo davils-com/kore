@@ -18,23 +18,10 @@
 
 package com.davils.kore.core
 
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.CPointerVar
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.get
-import kotlinx.cinterop.toKString
 import platform.posix.__environ
-import platform.posix.getenv
 
-internal actual fun environmentEntries(): List<String> {
-    val entries = __environ ?: return emptyList()
-    val collected = ArrayList<String>()
-    var entry = entries[0]
-    while (entry != null) {
-        collected.add(entry.toKString())
-        entry = entries[collected.size]
-    }
-    return collected
-}
-
-internal actual fun variableOf(name: String): String? = getenv(name)?.toKString()
-
-internal actual fun environmentNamesIgnoreCase(): Boolean = false
+internal actual fun environmentBlock(): CPointer<CPointerVar<ByteVar>>? = __environ

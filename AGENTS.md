@@ -35,7 +35,9 @@ of its operating system. The Kotlin/Native toolchain is resolved, verified and i
 - A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
   `<Role>.wasmJs.kt` and `<Role>.native.kt` in `src/nativeMain/kotlin`. What differs between the operating systems
   hides behind an `internal expect fun` in `<Role>.native.kt` with its `actual` in `<Role>.linux.kt`,
-  `<Role>.macos.kt` and `<Role>.mingw.kt` of `src/linuxMain`, `src/macosMain` and `src/mingwMain`. Kore declares no
+  `<Role>.macos.kt` and `<Role>.mingw.kt` of `src/linuxMain`, `src/macosMain` and `src/mingwMain`. What Linux and
+  macOS share is an `actual` in `<Role>.posix.kt` of `src/posixMain`, the source set that `sharedSourceSets { posix }`
+  of Kreate adds, and only what differs between the two stays in `src/linuxMain` and `src/macosMain`. Kore declares no
   `expect` or `actual` class: they are a Beta language feature.
 - JavaScript interop is written with `js("...")` in `src/wasmJsMain/kotlin` only, behind a file-level
   `@file:OptIn(ExperimentalWasmJsInterop::class)`. C interop uses only the platform libraries of Kotlin/Native, never a
