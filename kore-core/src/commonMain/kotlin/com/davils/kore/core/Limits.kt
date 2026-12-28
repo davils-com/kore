@@ -366,4 +366,14 @@ public object Limits {
      * @since 3.1.0
      */
     public const val MAX_CRITICALITY_TEXT_LENGTH: Int = 16
+
+    /**
+     * The longest text, in UTF-16 code units, that is normalised or checked for its normalisation form.
+     *
+     * Every function of `com.davils.kore.core.text.UnicodeNormalization` refuses a longer text before it reads a single
+     * character of it, so names and keys that come from outside cannot make a process allocate without bound.
+     *
+     * @since 3.5.0
+     */
+    public const val MAX_NORMALIZED_TEXT_LENGTH: Int = 1_048_576
 }

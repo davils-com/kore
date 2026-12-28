@@ -1595,6 +1595,13 @@ final object com.davils.kore.core.text/SafeText { // com.davils.kore.core.text/S
     final fun text(kotlin/CharSequence, kotlin/Int = ...): kotlin/String // com.davils.kore.core.text/SafeText.text|text(kotlin.CharSequence;kotlin.Int){}[0]
 }
 
+final object com.davils.kore.core.text/UnicodeNormalization { // com.davils.kore.core.text/UnicodeNormalization|null[0]
+    final fun composed(kotlin/String): kotlin/String // com.davils.kore.core.text/UnicodeNormalization.composed|composed(kotlin.String){}[0]
+    final fun decomposed(kotlin/String): kotlin/String // com.davils.kore.core.text/UnicodeNormalization.decomposed|decomposed(kotlin.String){}[0]
+    final fun isComposed(kotlin/String): kotlin/Boolean // com.davils.kore.core.text/UnicodeNormalization.isComposed|isComposed(kotlin.String){}[0]
+    final fun isDecomposed(kotlin/String): kotlin/Boolean // com.davils.kore.core.text/UnicodeNormalization.isDecomposed|isDecomposed(kotlin.String){}[0]
+}
+
 final object com.davils.kore.core.version/VersionViolationCodes { // com.davils.kore.core.version/VersionViolationCodes|null[0]
     final val INVALID_RANGE // com.davils.kore.core.version/VersionViolationCodes.INVALID_RANGE|{}INVALID_RANGE[0]
         final fun <get-INVALID_RANGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kore.core.version/VersionViolationCodes.INVALID_RANGE.<get-INVALID_RANGE>|<get-INVALID_RANGE>(){}[0]
@@ -1635,6 +1642,8 @@ final object com.davils.kore.core/Limits { // com.davils.kore.core/Limits|null[0
         final fun <get-MAX_MESSAGE_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_MESSAGE_LENGTH.<get-MAX_MESSAGE_LENGTH>|<get-MAX_MESSAGE_LENGTH>(){}[0]
     final const val MAX_NAME_LENGTH // com.davils.kore.core/Limits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
         final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_NORMALIZED_TEXT_LENGTH // com.davils.kore.core/Limits.MAX_NORMALIZED_TEXT_LENGTH|{}MAX_NORMALIZED_TEXT_LENGTH[0]
+        final fun <get-MAX_NORMALIZED_TEXT_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_NORMALIZED_TEXT_LENGTH.<get-MAX_NORMALIZED_TEXT_LENGTH>|<get-MAX_NORMALIZED_TEXT_LENGTH>(){}[0]
     final const val MAX_NUMERIC_TEXT_LENGTH // com.davils.kore.core/Limits.MAX_NUMERIC_TEXT_LENGTH|{}MAX_NUMERIC_TEXT_LENGTH[0]
         final fun <get-MAX_NUMERIC_TEXT_LENGTH>(): kotlin/Int // com.davils.kore.core/Limits.MAX_NUMERIC_TEXT_LENGTH.<get-MAX_NUMERIC_TEXT_LENGTH>|<get-MAX_NUMERIC_TEXT_LENGTH>(){}[0]
     final const val MAX_PATH_DEPTH // com.davils.kore.core/Limits.MAX_PATH_DEPTH|{}MAX_PATH_DEPTH[0]

@@ -43,7 +43,9 @@ of its operating system. The Kotlin/Native toolchain is resolved, verified and i
   `@file:OptIn(ExperimentalForeignApi::class)`.
 - Native code has no Unicode categories of its own, so `SafeDisplay` and `kore-testing` read them from ranges of code
   points generated from the JDK the build runs on. A test on the JVM compares the ranges with `Character.getType` for
-  every code point and fails when a new JDK brings a new version of Unicode; the ranges are then generated anew.
+  every code point and fails when a new JDK brings a new version of Unicode; the ranges are then generated anew. The
+  tables of `UnicodeNormalization` are generated the same way, and a test on the JVM compares its results with
+  `java.text.Normalizer` for every code point.
 
 ## Verify
 

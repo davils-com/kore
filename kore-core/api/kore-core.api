@@ -37,6 +37,7 @@ public final class com/davils/kore/core/Limits {
 	public static final field MAX_LINE_MAP_LENGTH I
 	public static final field MAX_MESSAGE_LENGTH I
 	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_NORMALIZED_TEXT_LENGTH I
 	public static final field MAX_NUMERIC_TEXT_LENGTH I
 	public static final field MAX_PATH_DEPTH I
 	public static final field MAX_PRINCIPAL_ID_LENGTH I
@@ -1307,6 +1308,14 @@ public final class com/davils/kore/core/text/TextSnippet {
 public final class com/davils/kore/core/text/TextSnippetsKt {
 	public static final fun masked (Lcom/davils/kore/core/text/TextSnippet;)Lcom/davils/kore/core/text/TextSnippet;
 	public static final fun render (Lcom/davils/kore/core/text/TextSnippet;)Ljava/lang/String;
+}
+
+public final class com/davils/kore/core/text/UnicodeNormalization {
+	public static final field INSTANCE Lcom/davils/kore/core/text/UnicodeNormalization;
+	public final fun composed (Ljava/lang/String;)Ljava/lang/String;
+	public final fun decomposed (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isComposed (Ljava/lang/String;)Z
+	public final fun isDecomposed (Ljava/lang/String;)Z
 }
 
 public final class com/davils/kore/core/text/diagnostic/Diagnostic {
